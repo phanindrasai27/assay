@@ -118,6 +118,32 @@
    "cwd": ".",
    "exit": 0,
    "contains": "->  holds"
+  },
+  "proof-overlap": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "overlap"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
+  },
+  "proof-numeric": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "numeric"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
   }
  }
 }

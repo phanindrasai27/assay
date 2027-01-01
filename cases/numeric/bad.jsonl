@@ -1,0 +1,6 @@
+{"id": "bad-01-total", "answer": "The total is $1.2M. The total is $1.4M.", "defect": "one label, two values", "expect_unsupported": "total"}
+{"id": "bad-02-percent", "answer": "The fee is 5% of the order. The fee is 50% of the order.", "defect": "one label, two percentages", "expect_unsupported": "fee"}
+{"id": "bad-03-unit", "answer": "The pallet weighs 12 kg. The pallet weighs 15 kg.", "defect": "one label, two weights", "expect_unsupported": "pallet"}
+{"id": "bad-04-date", "answer": "It took effect on March 3, 2026. It took effect on March 4, 2026.", "defect": "one label, two dates", "expect_unsupported": "effect"}
+{"id": "bad-05-limit", "answer": "The refund limit is $500. The refund limit is 5,000.", "defect": "one label, two limits", "expect_unsupported": "refund limit"}
+{"id": "bad-06-cap", "answer": "The cap is 10,000 units. The cap is 12,000 units.", "defect": "one label, two caps", "expect_unsupported": "cap"}

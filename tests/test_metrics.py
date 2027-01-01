@@ -119,6 +119,54 @@ class RefusalTest(unittest.TestCase):
         self.assertEqual(r.verdict, "pass")
 
 
+class OverlapTest(unittest.TestCase):
+    metric = metrics_mod.discover()["overlap"]
+    source = [Source("1", "Refunds over $500 need finance sign-off before the money moves. "
+                          "Refunds take up to ten business days.")]
+
+    def test_a_sentence_lifted_from_the_context_is_covered(self):
+        r = self.metric.score(case("Refunds over $500 need finance sign-off before the money moves.",
+                                   sources=self.source))
+        self.assertEqual((r.verdict, r.score), ("pass", 1.0))
+
+    def test_a_sentence_from_elsewhere_is_not_covered(self):
+        r = self.metric.score(case("The warehouse in Chennai ships electronics to twelve countries.",
+                                   sources=self.source))
+        self.assertEqual(r.verdict, "fail")
+
+    def test_one_invented_sentence_in_two_fails_the_threshold(self):
+        r = self.metric.score(case("Refunds take up to ten business days. The finance team reviews "
+                                   "each case with the legal department before approving.",
+                                   sources=self.source))
+        self.assertEqual(r.verdict, "fail")
+        self.assertEqual(len(r.failures), 1)
+
+    def test_a_sentence_too_short_to_check_is_not_counted(self):
+        r = self.metric.score(case("No.", sources=self.source))
+        self.assertEqual(r.verdict, "not_applicable")
+
+
+class NumericTest(unittest.TestCase):
+    metric = metrics_mod.discover()["numeric"]
+
+    def test_the_same_figure_twice_passes(self):
+        r = self.metric.score(case("The total is $1.2M. The total is 1,200,000."))
+        self.assertEqual(r.verdict, "pass")
+
+    def test_two_values_for_one_label_fails(self):
+        r = self.metric.score(case("The total is $1.2M. The total is $1.4M."))
+        self.assertEqual(r.verdict, "fail")
+        self.assertEqual([f.text for f in r.findings], ["total"])
+
+    def test_a_pronoun_label_is_not_checked(self):
+        r = self.metric.score(case("It was $1.2M. Then it was $1.4M."))
+        self.assertEqual(r.verdict, "not_applicable")
+
+    def test_a_date_is_a_figure_and_two_dates_for_one_label_disagree(self):
+        r = self.metric.score(case("It took effect on March 3, 2026. It took effect on March 4, 2026."))
+        self.assertEqual(r.verdict, "fail")
+
+
 class AllMetricsTest(unittest.TestCase):
     def test_every_metric_declares_its_label_and_blind_spot(self):
         for name, module in metrics_mod.discover().items():

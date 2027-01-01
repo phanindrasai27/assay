@@ -326,7 +326,7 @@ def _is_identifier(tok: Tok) -> bool:
     return word.isupper() and len(word) >= 3
 
 
-def specifics(answer: str) -> list:
+def specifics(answer: str, unique: bool = True) -> list:
     """The checkable specifics of an answer, in order, each with the span it sits at.
 
     A quoted span is one specific and the numbers inside it are not counted twice: the quote is
@@ -406,6 +406,8 @@ def specifics(answer: str) -> list:
             flush_names()
     flush_names()
 
+    if not unique:
+        return sorted(found, key=lambda s: s.start)
     # one specific per canonical form: the second "500" in an answer is the same thing to check
     seen = {}
     unique = []

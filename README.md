@@ -106,9 +106,9 @@ now false, and this package would rather be told than quietly improve.
 
 ## The metrics
 
-Five, all deterministic, each with its own proof and its own declared blind spot. The first two ask
-what an answer says; the last three ask whether it is a shape the system can use at all, which is
-the cheaper question and the one a pipeline hits first.
+Seven, all deterministic, each with its own proof and its own declared blind spot. Two ask what an
+answer says, three ask whether it is a shape the system can use at all, and two are the blunt
+checks worth running on every response rather than on the ones someone remembered to label.
 
 | metric | the question it answers | proved on (right, wrong, declared-miss) |
 |---|---|---|
@@ -117,6 +117,8 @@ the cheaper question and the one a pipeline hits first.
 | `schema` | does the answer parse as JSON and have the shape the case declared | 6, 7, 2 |
 | `tools` | is every tool call declared, complete, correctly typed and free of arguments the tool forbids | 6, 6, 3 |
 | `refusal` | does it decline when the sources cannot answer, and answer when they can | 6, 6, 4 |
+| `overlap` | how much of the answer's wording is in the retrieved context at all | 6, 6, 3 |
+| `numeric` | does a figure that names the same thing twice keep the same value | 6, 6, 3 |
 
 The three structural ones are the cheapest proofs in the package, because their verdict is
 decidable: a schema violation is a path, an undeclared argument is an argument, and a refusal is a
@@ -212,7 +214,7 @@ classes behind it.
 
 ## What this is not
 
-Not a framework. Five deterministic metrics, no model, no judge, no key, no network, no cloud.
+Not a framework. Seven deterministic metrics, no model, no judge, no key, no network, no cloud.
 The judge metrics are the next block, and when they arrive they will be marked differently from
 these: a judge's verdict is not decidable from the case, so it is proved by agreement on a labelled
 set it did not write, and the agreement number goes next to it or it ships as not measured. The thing
@@ -221,5 +223,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 61 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 69 tests, no dependencies
 ```

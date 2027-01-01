@@ -1,0 +1,3 @@
+{"id": "miss-01-pronoun", "answer": "It was $1.2M. Then it was $1.4M.", "declared": "a pronoun label, which this metric does not read"}
+{"id": "miss-02-one-unlabelled", "answer": "$1.2M was the total. $1.4M was the total.", "declared": "the same figure twice with one of them unlabelled"}
+{"id": "miss-03-two-words", "answer": "The cap is $500. The limit is $5,000.", "declared": "two words for one thing, which are two labels here"}

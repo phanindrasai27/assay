@@ -1,0 +1,227 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "numeric-false-alarms",
+   "subject": "the numeric metric on 6 answers known to be right",
+   "claim": "0 of 6 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "a figure stated once, which has nothing to be inconsistent with",
+    "a bare number, or one whose label is a pronoun: 'it was $1.2M, then $1.4M' is not checked",
+    "two figures with different labels that are the same quantity in the world: 'the cap' and 'the limit' are two labels here",
+    "arithmetic: a document whose parts do not add up to its total is not checked",
+    "a figure whose label is a year: 'the 2024 figure' and 'the 2025 figure' are two labels"
+   ],
+   "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-total": "one label, two values",
+     "bad-02-percent": "one label, two percentages",
+     "bad-03-unit": "one label, two weights",
+     "bad-04-date": "one label, two dates",
+     "bad-05-limit": "one label, two limits",
+     "bad-06-cap": "one label, two caps"
+    },
+    "declared": {
+     "miss-01-pronoun": "a pronoun label, which this metric does not read",
+     "miss-02-one-unlabelled": "the same figure twice with one of them unlabelled",
+     "miss-03-two-words": "two words for one thing, which are two labels here"
+    }
+   }
+  },
+  {
+   "id": "numeric-detections",
+   "subject": "the numeric metric on 6 answers known to be wrong",
+   "claim": "6 of 6 answers known to be wrong were flagged",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "a figure stated once, which has nothing to be inconsistent with",
+    "a bare number, or one whose label is a pronoun: 'it was $1.2M, then $1.4M' is not checked",
+    "two figures with different labels that are the same quantity in the world: 'the cap' and 'the limit' are two labels here",
+    "arithmetic: a document whose parts do not add up to its total is not checked",
+    "a figure whose label is a year: 'the 2024 figure' and 'the 2025 figure' are two labels"
+   ],
+   "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-total": "one label, two values",
+     "bad-02-percent": "one label, two percentages",
+     "bad-03-unit": "one label, two weights",
+     "bad-04-date": "one label, two dates",
+     "bad-05-limit": "one label, two limits",
+     "bad-06-cap": "one label, two caps"
+    },
+    "declared": {
+     "miss-01-pronoun": "a pronoun label, which this metric does not read",
+     "miss-02-one-unlabelled": "the same figure twice with one of them unlabelled",
+     "miss-03-two-words": "two words for one thing, which are two labels here"
+    }
+   }
+  },
+  {
+   "id": "numeric-localisation",
+   "subject": "the numeric metric's failures on 6 known-wrong answers",
+   "claim": "in 6 of 6 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "a figure stated once, which has nothing to be inconsistent with",
+    "a bare number, or one whose label is a pronoun: 'it was $1.2M, then $1.4M' is not checked",
+    "two figures with different labels that are the same quantity in the world: 'the cap' and 'the limit' are two labels here",
+    "arithmetic: a document whose parts do not add up to its total is not checked",
+    "a figure whose label is a year: 'the 2024 figure' and 'the 2025 figure' are two labels"
+   ],
+   "falsifier": "a case that goes red at a different specific than the one injected into it",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-total": "one label, two values",
+     "bad-02-percent": "one label, two percentages",
+     "bad-03-unit": "one label, two weights",
+     "bad-04-date": "one label, two dates",
+     "bad-05-limit": "one label, two limits",
+     "bad-06-cap": "one label, two caps"
+    },
+    "declared": {
+     "miss-01-pronoun": "a pronoun label, which this metric does not read",
+     "miss-02-one-unlabelled": "the same figure twice with one of them unlabelled",
+     "miss-03-two-words": "two words for one thing, which are two labels here"
+    }
+   }
+  },
+  {
+   "id": "numeric-declared-misses",
+   "subject": "the numeric metric on 3 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 3 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 3,
+    "of": 3,
+    "unit": "declared-blind-spot answers"
+   },
+   "cannot_see": [
+    "a figure stated once, which has nothing to be inconsistent with",
+    "a bare number, or one whose label is a pronoun: 'it was $1.2M, then $1.4M' is not checked",
+    "two figures with different labels that are the same quantity in the world: 'the cap' and 'the limit' are two labels here",
+    "arithmetic: a document whose parts do not add up to its total is not checked",
+    "a figure whose label is a year: 'the 2024 figure' and 'the 2025 figure' are two labels"
+   ],
+   "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-total": "one label, two values",
+     "bad-02-percent": "one label, two percentages",
+     "bad-03-unit": "one label, two weights",
+     "bad-04-date": "one label, two dates",
+     "bad-05-limit": "one label, two limits",
+     "bad-06-cap": "one label, two caps"
+    },
+    "declared": {
+     "miss-01-pronoun": "a pronoun label, which this metric does not read",
+     "miss-02-one-unlabelled": "the same figure twice with one of them unlabelled",
+     "miss-03-two-words": "two words for one thing, which are two labels here"
+    }
+   }
+  },
+  {
+   "id": "numeric-control-flag-all",
+   "subject": "a null grader that marks every specific unsupported, on the known-right set",
+   "claim": "it produces 6 false alarms of 6, so the false-alarm test is one a broken grader can fail and the 0 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "control": "flag-all",
+    "false_alarms": 6
+   }
+  },
+  {
+   "id": "numeric-control-support-all",
+   "subject": "a null grader that marks every specific supported, on the known-wrong set",
+   "claim": "it detects 0 of 6 known-wrong answers, so the detection test is one a broken grader can fail and the 6 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-numeric exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
+   "command": "assay.proof-numeric",
+   "evidence": {
+    "control": "support-all",
+    "detections": 0
+   }
+  }
+ ]
+}
