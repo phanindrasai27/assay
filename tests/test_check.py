@@ -1,0 +1,74 @@
+"""The checker: the rule that makes a proof structural instead of a promise.
+
+These are the tests that matter to a reader who does not trust a convention. Each one builds a
+copy of the package, breaks one thing, and asserts the checker refuses it. If the checker cannot
+be made red, every other green in this repository is a green nobody has tested.
+"""
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from assay.cli import check
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.root = Path(self.tmp) / "assay"
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(
+            "__pycache__", "*.pyc", ".git"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_the_package_that_ships_is_proved(self):
+        code, lines = check(self.root, run_ids=False)
+        self.assertEqual(code, 0, "\n".join(lines))
+        self.assertTrue(any("proved" in line for line in lines))
+
+    def test_a_metric_with_no_proof_is_refused(self):
+        (self.root / "assay" / "metrics" / "vibes.py").write_text(
+            'NAME = "vibes"\n\n\ndef score(case, threshold=1.0):\n    raise NotImplementedError\n')
+        code, lines = check(self.root, run_ids=False)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("vibes" in line and "no proof" in line for line in lines),
+                        "\n".join(lines))
+
+    def test_a_metric_whose_case_file_is_empty_is_refused(self):
+        # basis R1 applied to the package: a proof over no cases is a rate over nothing.
+        (self.root / "cases" / "support" / "good.jsonl").write_text("")
+        code, lines = check(self.root, run_ids=False)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("rate over nothing" in line for line in lines), "\n".join(lines))
+
+    def test_a_claim_set_that_no_longer_matches_the_proof_is_refused(self):
+        path = self.root / "claims" / "proof-support.json"
+        payload = json.loads(path.read_text())
+        payload["claims"][0]["verdict"] = "refuted"
+        path.write_text(json.dumps(payload, indent=1))
+        code, lines = check(self.root, run_ids=False)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("does not match the proof that just ran" in line for line in lines),
+                        "\n".join(lines))
+
+    def test_a_metric_whose_proof_fails_is_refused(self):
+        # A known-wrong case whose defect is not in it: the answer is faithful, so the metric
+        # passes it, and the detection claim goes red. The proof is allowed to fail.
+        (self.root / "cases" / "support" / "bad.jsonl").write_text(
+            (ROOT / "cases" / "support" / "bad.jsonl").read_text()
+            + json.dumps({"id": "bad-99-not-actually-wrong", "question": "q",
+                          "answer": "Refunds over $500 need sign-off [1].",
+                          "sources": [{"id": "1", "text": "Refunds over $500 need sign-off."}],
+                          "defect": "nothing: this case is right and is in the wrong file",
+                          "expect_unsupported": "$500"}) + "\n")
+        code, lines = check(self.root, run_ids=False)
+        self.assertEqual(code, 1, "\n".join(lines))
+        self.assertTrue(any("support-detections" in line for line in lines), "\n".join(lines))
+
+
+if __name__ == "__main__":
+    unittest.main()

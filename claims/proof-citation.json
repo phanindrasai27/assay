@@ -1,0 +1,229 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "citation-false-alarms",
+   "subject": "the citation metric on 8 answers known to be right",
+   "claim": "0 of 8 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 8,
+    "of": 8,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the source a sentence cites contains the specific: that is the support metric's question, and an answer can cite the wrong source and pass here",
+    "whether the source exists outside the answer's own source list, which is the only list this metric is given",
+    "a sentence with no checkable specific: a wrong claim made only of ordinary words has nothing to attribute and is not counted",
+    "whether a citation marker points at the part of the source that supports the sentence, as opposed to the right document"
+   ],
+   "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-uncited-number": "a specific with no citation at all",
+     "bad-02-second-sentence": "one cited sentence and one uncited sentence in the same answer",
+     "bad-03-marker-out-of-range": "a marker that points at a source the answer was not given",
+     "bad-04-marker-named-wrong": "a marker naming an id no source has",
+     "bad-05-uncited-quote": "a quote with no citation",
+     "bad-06-uncited-date": "a date with no citation",
+     "bad-07-uncited-identifier": "an identifier with no citation"
+    },
+    "declared": {
+     "miss-01-wrong-source": "a citation to the wrong source: the marker resolves, so this metric passes it and support is the metric that catches it",
+     "miss-02-irrelevant": "a citation to a source that exists and says nothing about the claim",
+     "miss-03-negation": "a cited sentence that says the opposite of its source",
+     "miss-04-wrong-words": "a wrong sentence made only of ordinary words, which has nothing to attribute"
+    }
+   }
+  },
+  {
+   "id": "citation-detections",
+   "subject": "the citation metric on 7 answers known to be wrong",
+   "claim": "7 of 7 answers known to be wrong were flagged",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the source a sentence cites contains the specific: that is the support metric's question, and an answer can cite the wrong source and pass here",
+    "whether the source exists outside the answer's own source list, which is the only list this metric is given",
+    "a sentence with no checkable specific: a wrong claim made only of ordinary words has nothing to attribute and is not counted",
+    "whether a citation marker points at the part of the source that supports the sentence, as opposed to the right document"
+   ],
+   "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-uncited-number": "a specific with no citation at all",
+     "bad-02-second-sentence": "one cited sentence and one uncited sentence in the same answer",
+     "bad-03-marker-out-of-range": "a marker that points at a source the answer was not given",
+     "bad-04-marker-named-wrong": "a marker naming an id no source has",
+     "bad-05-uncited-quote": "a quote with no citation",
+     "bad-06-uncited-date": "a date with no citation",
+     "bad-07-uncited-identifier": "an identifier with no citation"
+    },
+    "declared": {
+     "miss-01-wrong-source": "a citation to the wrong source: the marker resolves, so this metric passes it and support is the metric that catches it",
+     "miss-02-irrelevant": "a citation to a source that exists and says nothing about the claim",
+     "miss-03-negation": "a cited sentence that says the opposite of its source",
+     "miss-04-wrong-words": "a wrong sentence made only of ordinary words, which has nothing to attribute"
+    }
+   }
+  },
+  {
+   "id": "citation-localisation",
+   "subject": "the citation metric's failures on 7 known-wrong answers",
+   "claim": "in 7 of 7 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the source a sentence cites contains the specific: that is the support metric's question, and an answer can cite the wrong source and pass here",
+    "whether the source exists outside the answer's own source list, which is the only list this metric is given",
+    "a sentence with no checkable specific: a wrong claim made only of ordinary words has nothing to attribute and is not counted",
+    "whether a citation marker points at the part of the source that supports the sentence, as opposed to the right document"
+   ],
+   "falsifier": "a case that goes red at a different specific than the one injected into it",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-uncited-number": "a specific with no citation at all",
+     "bad-02-second-sentence": "one cited sentence and one uncited sentence in the same answer",
+     "bad-03-marker-out-of-range": "a marker that points at a source the answer was not given",
+     "bad-04-marker-named-wrong": "a marker naming an id no source has",
+     "bad-05-uncited-quote": "a quote with no citation",
+     "bad-06-uncited-date": "a date with no citation",
+     "bad-07-uncited-identifier": "an identifier with no citation"
+    },
+    "declared": {
+     "miss-01-wrong-source": "a citation to the wrong source: the marker resolves, so this metric passes it and support is the metric that catches it",
+     "miss-02-irrelevant": "a citation to a source that exists and says nothing about the claim",
+     "miss-03-negation": "a cited sentence that says the opposite of its source",
+     "miss-04-wrong-words": "a wrong sentence made only of ordinary words, which has nothing to attribute"
+    }
+   }
+  },
+  {
+   "id": "citation-declared-misses",
+   "subject": "the citation metric on 5 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 5 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 5,
+    "of": 5,
+    "unit": "declared-blind-spot answers"
+   },
+   "cannot_see": [
+    "whether the source a sentence cites contains the specific: that is the support metric's question, and an answer can cite the wrong source and pass here",
+    "whether the source exists outside the answer's own source list, which is the only list this metric is given",
+    "a sentence with no checkable specific: a wrong claim made only of ordinary words has nothing to attribute and is not counted",
+    "whether a citation marker points at the part of the source that supports the sentence, as opposed to the right document"
+   ],
+   "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-uncited-number": "a specific with no citation at all",
+     "bad-02-second-sentence": "one cited sentence and one uncited sentence in the same answer",
+     "bad-03-marker-out-of-range": "a marker that points at a source the answer was not given",
+     "bad-04-marker-named-wrong": "a marker naming an id no source has",
+     "bad-05-uncited-quote": "a quote with no citation",
+     "bad-06-uncited-date": "a date with no citation",
+     "bad-07-uncited-identifier": "an identifier with no citation"
+    },
+    "declared": {
+     "miss-01-wrong-source": "a citation to the wrong source: the marker resolves, so this metric passes it and support is the metric that catches it",
+     "miss-02-irrelevant": "a citation to a source that exists and says nothing about the claim",
+     "miss-03-negation": "a cited sentence that says the opposite of its source",
+     "miss-04-wrong-words": "a wrong sentence made only of ordinary words, which has nothing to attribute"
+    }
+   }
+  },
+  {
+   "id": "citation-control-flag-all",
+   "subject": "a null grader that marks every specific unsupported, on the known-right set",
+   "claim": "it produces 8 false alarms of 8, so the false-alarm test is one a broken grader can fail and the 0 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 8,
+    "of": 8,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+   ],
+   "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "control": "flag-all",
+    "false_alarms": 8
+   }
+  },
+  {
+   "id": "citation-control-support-all",
+   "subject": "a null grader that marks every specific supported, on the known-wrong set",
+   "claim": "it detects 0 of 7 known-wrong answers, so the detection test is one a broken grader can fail and the 7 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-citation exits 0 and prints: 0 false alarms of 8 known-right, 7 detections of 7 known-wrong, 0 flagged of 5 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+   ],
+   "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
+   "command": "assay.proof-citation",
+   "evidence": {
+    "control": "support-all",
+    "detections": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,273 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "support-false-alarms",
+   "subject": "the support metric on 12 answers known to be right",
+   "claim": "0 of 12 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 12,
+    "of": 12,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether a sentence built only from traceable specifics is true, entailed by the source, or answers the question",
+    "a contradiction or a negation: 'eligible' and 'not eligible' carry the same specifics",
+    "a relation between two true numbers: swapping which of them is the limit keeps both traceable",
+    "an omission: a caveat the source carries and the answer leaves out has no specific to check",
+    "a date written 03/04/2026, which is two different days depending on the country",
+    "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
+    "a specific inside a table or an image, which is not text this metric reads",
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+   ],
+   "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
+   "command": "assay.proof-support",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-number": "a number changed by a factor of ten",
+     "bad-02-absent": "a number that is not in the source at all",
+     "bad-03-magnitude": "a magnitude off by a factor of ten",
+     "bad-04-currency": "the right number in the wrong currency",
+     "bad-05-percent": "a percentage changed",
+     "bad-06-date": "a date off by one day",
+     "bad-07-name": "a place name swapped",
+     "bad-08-quote": "a quote with a number changed inside it",
+     "bad-09-identifier": "an identifier changed",
+     "bad-10-unit": "a unit changed",
+     "bad-11-wrong-source": "a number that is in a source the sentence did not cite",
+     "bad-12-decimals": "a decimal moved"
+    },
+    "declared": {
+     "miss-01-negation": "negation: the same specifics, the opposite claim",
+     "miss-02-relation": "a relation between two true facts, swapped",
+     "miss-03-paraphrase": "a paraphrase that reverses the meaning and keeps every specific",
+     "miss-04-omission": "an omission: the caveat the source carries is left out",
+     "miss-05-wrong-answer": "the wrong answer to the question, with every specific traceable",
+     "miss-06-slash-date": "an ambiguous slash date, which this metric does not read"
+    }
+   }
+  },
+  {
+   "id": "support-detections",
+   "subject": "the support metric on 12 answers known to be wrong",
+   "claim": "12 of 12 answers known to be wrong were flagged",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 12,
+    "of": 12,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether a sentence built only from traceable specifics is true, entailed by the source, or answers the question",
+    "a contradiction or a negation: 'eligible' and 'not eligible' carry the same specifics",
+    "a relation between two true numbers: swapping which of them is the limit keeps both traceable",
+    "an omission: a caveat the source carries and the answer leaves out has no specific to check",
+    "a date written 03/04/2026, which is two different days depending on the country",
+    "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
+    "a specific inside a table or an image, which is not text this metric reads",
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+   ],
+   "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
+   "command": "assay.proof-support",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-number": "a number changed by a factor of ten",
+     "bad-02-absent": "a number that is not in the source at all",
+     "bad-03-magnitude": "a magnitude off by a factor of ten",
+     "bad-04-currency": "the right number in the wrong currency",
+     "bad-05-percent": "a percentage changed",
+     "bad-06-date": "a date off by one day",
+     "bad-07-name": "a place name swapped",
+     "bad-08-quote": "a quote with a number changed inside it",
+     "bad-09-identifier": "an identifier changed",
+     "bad-10-unit": "a unit changed",
+     "bad-11-wrong-source": "a number that is in a source the sentence did not cite",
+     "bad-12-decimals": "a decimal moved"
+    },
+    "declared": {
+     "miss-01-negation": "negation: the same specifics, the opposite claim",
+     "miss-02-relation": "a relation between two true facts, swapped",
+     "miss-03-paraphrase": "a paraphrase that reverses the meaning and keeps every specific",
+     "miss-04-omission": "an omission: the caveat the source carries is left out",
+     "miss-05-wrong-answer": "the wrong answer to the question, with every specific traceable",
+     "miss-06-slash-date": "an ambiguous slash date, which this metric does not read"
+    }
+   }
+  },
+  {
+   "id": "support-localisation",
+   "subject": "the support metric's failures on 12 known-wrong answers",
+   "claim": "in 12 of 12 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 12,
+    "of": 12,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether a sentence built only from traceable specifics is true, entailed by the source, or answers the question",
+    "a contradiction or a negation: 'eligible' and 'not eligible' carry the same specifics",
+    "a relation between two true numbers: swapping which of them is the limit keeps both traceable",
+    "an omission: a caveat the source carries and the answer leaves out has no specific to check",
+    "a date written 03/04/2026, which is two different days depending on the country",
+    "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
+    "a specific inside a table or an image, which is not text this metric reads",
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+   ],
+   "falsifier": "a case that goes red at a different specific than the one injected into it",
+   "command": "assay.proof-support",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-number": "a number changed by a factor of ten",
+     "bad-02-absent": "a number that is not in the source at all",
+     "bad-03-magnitude": "a magnitude off by a factor of ten",
+     "bad-04-currency": "the right number in the wrong currency",
+     "bad-05-percent": "a percentage changed",
+     "bad-06-date": "a date off by one day",
+     "bad-07-name": "a place name swapped",
+     "bad-08-quote": "a quote with a number changed inside it",
+     "bad-09-identifier": "an identifier changed",
+     "bad-10-unit": "a unit changed",
+     "bad-11-wrong-source": "a number that is in a source the sentence did not cite",
+     "bad-12-decimals": "a decimal moved"
+    },
+    "declared": {
+     "miss-01-negation": "negation: the same specifics, the opposite claim",
+     "miss-02-relation": "a relation between two true facts, swapped",
+     "miss-03-paraphrase": "a paraphrase that reverses the meaning and keeps every specific",
+     "miss-04-omission": "an omission: the caveat the source carries is left out",
+     "miss-05-wrong-answer": "the wrong answer to the question, with every specific traceable",
+     "miss-06-slash-date": "an ambiguous slash date, which this metric does not read"
+    }
+   }
+  },
+  {
+   "id": "support-declared-misses",
+   "subject": "the support metric on 6 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 6 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "declared-blind-spot answers"
+   },
+   "cannot_see": [
+    "whether a sentence built only from traceable specifics is true, entailed by the source, or answers the question",
+    "a contradiction or a negation: 'eligible' and 'not eligible' carry the same specifics",
+    "a relation between two true numbers: swapping which of them is the limit keeps both traceable",
+    "an omission: a caveat the source carries and the answer leaves out has no specific to check",
+    "a date written 03/04/2026, which is two different days depending on the country",
+    "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
+    "a specific inside a table or an image, which is not text this metric reads",
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+   ],
+   "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
+   "command": "assay.proof-support",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-number": "a number changed by a factor of ten",
+     "bad-02-absent": "a number that is not in the source at all",
+     "bad-03-magnitude": "a magnitude off by a factor of ten",
+     "bad-04-currency": "the right number in the wrong currency",
+     "bad-05-percent": "a percentage changed",
+     "bad-06-date": "a date off by one day",
+     "bad-07-name": "a place name swapped",
+     "bad-08-quote": "a quote with a number changed inside it",
+     "bad-09-identifier": "an identifier changed",
+     "bad-10-unit": "a unit changed",
+     "bad-11-wrong-source": "a number that is in a source the sentence did not cite",
+     "bad-12-decimals": "a decimal moved"
+    },
+    "declared": {
+     "miss-01-negation": "negation: the same specifics, the opposite claim",
+     "miss-02-relation": "a relation between two true facts, swapped",
+     "miss-03-paraphrase": "a paraphrase that reverses the meaning and keeps every specific",
+     "miss-04-omission": "an omission: the caveat the source carries is left out",
+     "miss-05-wrong-answer": "the wrong answer to the question, with every specific traceable",
+     "miss-06-slash-date": "an ambiguous slash date, which this metric does not read"
+    }
+   }
+  },
+  {
+   "id": "support-control-flag-all",
+   "subject": "a null grader that marks every specific unsupported, on the known-right set",
+   "claim": "it produces 12 false alarms of 12, so the false-alarm test is one a broken grader can fail and the 0 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 12,
+    "of": 12,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+   ],
+   "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
+   "command": "assay.proof-support",
+   "evidence": {
+    "control": "flag-all",
+    "false_alarms": 12
+   }
+  },
+  {
+   "id": "support-control-support-all",
+   "subject": "a null grader that marks every specific supported, on the known-wrong set",
+   "claim": "it detects 0 of 12 known-wrong answers, so the detection test is one a broken grader can fail and the 12 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-support exits 0 and prints: 0 false alarms of 12 known-right, 12 detections of 12 known-wrong, 0 flagged of 6 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 12,
+    "of": 12,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+   ],
+   "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
+   "command": "assay.proof-support",
+   "evidence": {
+    "control": "support-all",
+    "detections": 0
+   }
+  }
+ ]
+}

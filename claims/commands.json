@@ -1,0 +1,84 @@
+{
+ "format": "commands/1",
+ "tool": "assay",
+ "note": "The commands this tool's claims name. An id is `tool.name`; basis.commands resolves it here and runs the argv, no shell. `assay check` resolves every id in the package claim set, so a claim that names a command that no longer prints what it says turns the check red rather than staying in a document.",
+ "commands": {
+  "proof-support": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "support"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
+  },
+  "tests": {
+   "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_*.py"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "OK"
+  },
+  "check": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "check"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "every metric the package ships is proved"
+  },
+  "score-example": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "score",
+    "--cases",
+    "examples/rag/cases.jsonl"
+   ],
+   "cwd": ".",
+   "exit": 1,
+   "contains": "not in 1"
+  },
+  "check-unproved": {
+   "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "tests.test_check.CheckTest.test_a_metric_with_no_proof_is_refused",
+    "-v"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "OK"
+  },
+  "proof-citation": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "citation"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
+  }
+ }
+}

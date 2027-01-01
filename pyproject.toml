@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assay-eval"
+version = "0.1.0"
+description = "An eval metric that ships with the evidence it measures what it claims."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Phanindra Sai Bollarapu" }]
+keywords = ["evaluation", "llm", "rag", "metrics", "grounding"]
+dependencies = []
+
+[project.optional-dependencies]
+# the family's reader and runner, for reading the claim sets this package emits
+basis = ["basis @ git+https://github.com/phanindrasai27/basis"]
+
+[project.scripts]
+assay = "assay.cli:main"
+
+[tool.setuptools]
+packages = ["assay", "assay.metrics"]

@@ -1,0 +1,337 @@
+"""assay's command line: score some cases, prove the metric, or check that every metric is proved.
+
+    assay score --cases examples/rag/cases.jsonl     what the metric says about an answer
+    assay prove --metric support                     what the metric's own assay showed
+    assay check                                      every metric in the package is proved
+
+Exit codes are the family's, because a reader of this output is a pipeline:
+
+    0  holds: every claim is supported and measured here
+    1  refuted: something in this set is false
+    3  incomplete, not false: a check ran and could not decide, or a named check did not run
+    2  misuse: the input is not what this command reads
+
+Exit 3 is not a failure. A tool that can only say pass or fail leaves the honest emitter nowhere
+to put a gap, and the cheap way out of that is to drop the gap.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import cases as cases_mod
+from . import metrics as metrics_mod
+from . import proof as proof_mod
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def project_root(explicit=None) -> Path:
+    """Where the case files and claim sets are.
+
+    The directory you are in if it is a checkout, otherwise the package's parent, which is where
+    an editable install points. A metric used as a library needs neither: only the proof and the
+    checker read files.
+    """
+    if explicit:
+        return Path(explicit)
+    cwd = Path.cwd()
+    if (cwd / "cases").is_dir() and (cwd / "claims").is_dir():
+        return cwd
+    return ROOT
+
+
+# ---------------------------------------------------------------------------------------------
+# score
+
+
+def cmd_score(args) -> int:
+    metrics = metrics_mod.discover()
+    if args.metric not in metrics:
+        print("assay: no metric %r. This package ships: %s"
+              % (args.metric, ", ".join(sorted(metrics))), file=sys.stderr)
+        return 2
+    module = metrics[args.metric]
+    try:
+        cases = cases_mod.load(args.cases)
+    except (OSError, ValueError) as exc:
+        print("assay: %s" % exc, file=sys.stderr)
+        return 2
+    results = [module.score(c, args.threshold) for c in cases]
+
+    if args.json:
+        print(json.dumps({"metric": args.metric, "threshold": args.threshold,
+                          "cases": [r.as_dict() for r in results]}, indent=1))
+    else:
+        print("assay score  %s  %s  threshold %g\n" % (args.metric, args.cases, args.threshold))
+        for case, result in zip(cases, results):
+            if result.verdict == "not_applicable":
+                print("  %-28s %-30s %s" % (case.id, "no checkable specifics", "not applicable"))
+            else:
+                print("  %-28s %-30s %s" % (
+                    case.id, "%d of %d specific(s) traceable" % (result.supported, result.total),
+                    result.verdict.upper() if result.verdict == "fail" else result.verdict))
+            for f in result.failures:
+                print("      %-34s %-10s %s" % (_clip(f.text, 34), f.kind, f.note))
+                if args.show_supported:
+                    pass
+            if args.show_supported:
+                for f in result.findings:
+                    if f.supported:
+                        print("      ok %-31s %-10s %s" % (_clip(f.text, 31), f.kind,
+                                                          _clip(f.excerpt, 90)))
+        passed = sum(1 for r in results if r.verdict == "pass")
+        failed = sum(1 for r in results if r.verdict == "fail")
+        na = sum(1 for r in results if r.verdict == "not_applicable")
+        print("\n  %d cases: %d pass, %d fail, %d not applicable" % (len(results), passed, failed, na))
+
+    failed = [r for r in results if r.verdict == "fail"]
+    if failed:
+        if not args.json:
+            print("  exit 1: %d case(s) carry a specific their cited source does not contain"
+                  % len(failed))
+        return 1
+    na = [r for r in results if r.verdict == "not_applicable"]
+    if na:
+        if not args.json:
+            print("  exit 3: nothing false, and %d case(s) this metric cannot score" % len(na))
+        return 3
+    if not args.json:
+        print("  exit 0: every case passed")
+    return 0
+
+
+def _clip(text: str, n: int) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= n else text[:n - 1] + "\u2026"
+
+
+# ---------------------------------------------------------------------------------------------
+# prove
+
+
+def _show_proof(name, p, path, summary, quiet=False) -> int:
+    n = p.numbers
+    if not quiet:
+        print("assay prove  %s\n" % name)
+        print("  known right     %3d cases   %3d flagged   false alarms%s" % (
+            n["known_right"], n["false_alarms"],
+            "" if not n["false_alarms"] else "  <-- " + ", ".join(
+                p.claims[0]["evidence"].get("false_alarms", [])[:3])))
+        print("  known wrong     %3d cases   %3d flagged   detections, %d at the injected "
+              "specific" % (n["known_wrong"], n["detections"], n["localised"]))
+        print("  declared miss   %3d cases   %3d flagged   wrong in a way this metric says it "
+              "cannot see" % (n["declared_miss"], n["flagged_outside"]))
+        print("  control: flag every specific     %d of %d false alarms on known-right"
+              % (n["control_false_alarms"], n["known_right"]))
+        print("  control: support every specific  %d of %d detections on known-wrong"
+              % (n["control_detections"], n["known_wrong"]))
+        print("\n  claim set  %s" % path)
+        print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
+              % (summary["claims"], summary["measured"], summary["counts"]["supported"],
+                 summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
+        for c in p.claims:
+            print("    %-9s %-34s %4d/%-4d %s" % (
+                c["verdict"], c["id"], c["coverage"]["n"], c["coverage"]["of"], c["claim"]))
+        if summary.get("why_incomplete"):
+            print("  not proven: " + "; ".join(summary["why_incomplete"]))
+        print("\n  exit %d: %s" % (summary["exit"], {
+            0: "every claim holds",
+            1: "a claim is refuted: something here is false",
+            3: "incomplete, not false: " + "; ".join(summary.get("why_incomplete") or [])}
+            .get(summary["exit"], "misuse")))
+    return summary["exit"]
+
+
+def cmd_prove(args) -> int:
+    metrics = metrics_mod.discover()
+    names = [args.metric] if args.metric else sorted(metrics)
+    for name in names:
+        if name not in metrics:
+            print("assay: no metric %r" % name, file=sys.stderr)
+            return 2
+    worst = 0
+    for name in names:
+        module = metrics[name]
+        root = project_root(args.root)
+        p = proof_mod.run(name, root, module)
+        path = Path(module.PROOF["claim_set"])
+        path = path if path.is_absolute() else root / path
+        proof_mod.write(p.payload(), path)
+        summary = proof_mod.state(p.payload(), path)
+        if args.json:
+            print(json.dumps({"metric": name, "numbers": p.numbers, "claim_set": str(path),
+                              "state": summary}, indent=1))
+        else:
+            code = _show_proof(name, p, path, summary)
+            worst = max(worst, code) if code != 3 else max(worst, 0 if worst == 0 else worst)
+            if code == 1:
+                worst = 1
+    if args.package:
+        payload = proof_mod.package(project_root(args.root))
+        path = proof_mod.write(payload, project_root(args.root) / "claims" / "basis.json")
+        summary = proof_mod.state(payload, path)
+        if not args.json:
+            print("\nassay prove  --package")
+            print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
+                  % (summary["claims"], summary["measured"], summary["counts"]["supported"],
+                     summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
+            for n in payload.get("not_attempted", []):
+                print("  not attempted: %s - %s" % (n["check"], n["reason"]))
+            print("  claim set  %s" % path)
+            print("  exit %d: %s" % (summary["exit"], {
+                0: "every claim holds", 1: "a claim is refuted",
+                3: "incomplete, not false: the gaps above are named"}.get(summary["exit"], "")))
+        if summary["exit"] == 1:
+            worst = 1
+    return worst
+
+
+# ---------------------------------------------------------------------------------------------
+# check
+
+
+def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
+    """Every metric has a proof, every proof runs, and what it says is what is committed."""
+    root = Path(root)
+    problems = []
+    lines = []
+    if root.resolve() == ROOT.resolve():
+        metrics = metrics_mod.discover()
+    else:
+        metrics_mod.load_package(root)
+        metrics = metrics_mod.discover("assay_scanned", root / "assay" / "metrics")
+    if not metrics:
+        return 1, ["no metrics: the package ships nothing to check"]
+    for name, module in sorted(metrics.items()):
+        try:
+            proof = metrics_mod.proof_of(name, module)
+        except metrics_mod.NoProof as exc:
+            problems.append(str(exc))
+            lines.append("  %-12s REFUSED  no proof" % name)
+            continue
+        missing = []
+        for key in ("known_right", "known_wrong", "declared_miss"):
+            path = root / proof[key]
+            if not path.is_file():
+                missing.append("%s: no case file at %s" % (key, proof[key]))
+            elif not cases_mod.load(path):
+                missing.append("%s: %s holds no case, so a rate over it is a rate over nothing"
+                               % (key, proof[key]))
+        if missing:
+            problems.extend("%s: %s" % (name, m) for m in missing)
+            lines.append("  %-12s REFUSED  %d problem(s) with its case files" % (name, len(missing)))
+            continue
+        p = proof_mod.run(name, root, module)
+        bad = [c for c in p.claims if c["verdict"] != "supported"]
+        if bad:
+            problems.extend("%s: %s is %s" % (name, c["id"], c["verdict"]) for c in bad)
+        committed_path = root / proof["claim_set"]
+        stale = []
+        if not committed_path.is_file():
+            stale.append("no committed claim set at %s" % proof["claim_set"])
+        else:
+            committed = json.loads(committed_path.read_text(encoding="utf-8"))
+            fresh = {c["id"]: (c["verdict"], c["coverage"]) for c in p.claims}
+            have = {c["id"]: (c["verdict"], c["coverage"]) for c in committed.get("claims", [])}
+            if fresh != have:
+                stale.append("%s does not match the proof that just ran; run "
+                             "`assay prove --all --package`" % proof["claim_set"])
+        problems.extend("%s: %s" % (name, s) for s in stale)
+        lines.append("  %-12s %-9s %d claims, %d known-right, %d known-wrong, %d declared-miss%s"
+                     % (name, "proved" if not bad and not stale else "RED", len(p.claims),
+                        p.numbers["known_right"], p.numbers["known_wrong"],
+                        p.numbers["declared_miss"],
+                        "" if not (bad or stale) else "  <-- " + "; ".join(
+                            stale + [c["id"] for c in bad])))
+
+    ran = 0
+    if run_ids and not problems:
+        try:
+            from basis.commands import Registry, Unresolved
+        except ImportError:
+            problems.append("basis is not installed, so no command id could be resolved: "
+                            "pip install 'git+https://github.com/phanindrasai27/basis'")
+        else:
+            registry = Registry(root.parent)
+            payload = proof_mod.package(root, metrics)
+            ids = sorted({c["command"] for c in payload["claims"]})
+            for cid in ids:
+                why = registry.check(cid)
+                if why:
+                    problems.extend(why)
+                else:
+                    ran += 1
+            lines.append("  %d of %d command id(s) resolved, ran, and printed what the registry "
+                         "says they would" % (ran, len(ids)))
+    return (1 if problems else 0), lines + ["  " + p for p in problems]
+
+
+def cmd_check(args) -> int:
+    root = project_root(args.root)
+    code, lines = check(root, run_ids=not args.no_run_ids)
+    if args.json:
+        print(json.dumps({"ok": code == 0, "lines": lines}, indent=1))
+        return code
+    print("assay check\n")
+    for line in lines:
+        print(line)
+    payload = proof_mod.package(root)
+    summary = proof_mod.state(payload)
+    print("\n  claim set  claims/basis.json  ->  %s" % summary["state"])
+    for n in payload.get("not_attempted", []):
+        print("  not attempted: %s" % n["check"])
+    print("  exit %d: %s" % (code, "every metric the package ships is proved" if code == 0
+                             else "something above is red"))
+    return code
+
+
+def cmd_metrics(args) -> int:
+    for name, module in sorted(metrics_mod.discover().items()):
+        print("%s\n  %s\n" % (name, getattr(module, "DEFINITION", "(no definition)")))
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="assay", description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("score", help="score cases with one metric")
+    s.add_argument("--cases", required=True)
+    s.add_argument("--metric", default="support")
+    s.add_argument("--threshold", type=float, default=1.0)
+    s.add_argument("--show-supported", action="store_true")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_score)
+
+    pr = sub.add_parser("prove", help="run a metric's own assay and write its claim set")
+    pr.add_argument("--metric", default=None)
+    pr.add_argument("--package", action="store_true", help="also write claims/basis.json")
+    pr.add_argument("--root", default=None, help="the checkout holding cases/ and claims/")
+    pr.add_argument("--json", action="store_true")
+    pr.set_defaults(func=cmd_prove)
+
+    c = sub.add_parser("check", help="every metric the package ships is proved")
+    c.add_argument("--root", default=None, help="the checkout holding cases/ and claims/")
+    c.add_argument("--no-run-ids", action="store_true",
+                   help="skip resolving and running the command ids (the tests use this)")
+    c.add_argument("--json", action="store_true")
+    c.set_defaults(func=cmd_check)
+
+    m = sub.add_parser("metrics", help="the metrics this package ships")
+    m.set_defaults(func=cmd_metrics)
+    return p
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
