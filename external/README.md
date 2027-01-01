@@ -72,6 +72,34 @@ The last fix trades one error for another: a title-cased run checked in pieces c
 hallucination piece by piece rather than once. That is a change in which error the metric makes,
 not an improvement, and it is why the four are listed together rather than as a score.
 
+## Agreement, per case, against the same human labels
+
+The measurement above looks at one specific at a time, which is where the metric's claim lives. A
+pipeline uses the case verdict, so the same corpus is asked the other question: does the metric's
+verdict on a whole response match the annotators' label, and how much of that match is chance.
+
+| label definition | cases | agreement [95% interval] | kappa [95% interval] | metric-only | label-only |
+|---|---|---|---|---|---|
+| strict | 2490 | 0.622 [0.603, 0.641] | 0.265 [0.229, 0.299] | 243 | 698 |
+| substantive | 2490 | 0.618 [0.598, 0.637] | 0.259 [0.224, 0.294] | 226 | 726 |
+
+`strict` calls a response faithful only if the annotators marked nothing at all. `substantive` drops
+the spans they marked `implicit_true`, which are correct statements the source does not contain: the
+metric flags those by design, so they belong on the metric's side of the ledger rather than the
+label's.
+
+Kappa is 0.265, which is fair agreement on the usual scale and not good. The direction matters: at
+the case level this metric misses far more than it falsely flags, because a response whose only
+hallucinations carry no number, date, name or quote has nothing for it to see. At threshold 1.0 it
+is a weak classifier and a reasonable first filter, and both of those sentences are the same
+measurement read honestly.
+
+Run it yourself:
+
+```sh
+python3 external/agreement.py --data /tmp/ragtruth --split test
+```
+
 ## What the remaining false alarms are
 
 From the same run, grouped by whether the specific's tokens appear in the source at all:

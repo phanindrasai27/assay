@@ -1,0 +1,37 @@
+{
+ "metric": "support",
+ "split": "test",
+ "quality": "good",
+ "threshold": 1.0,
+ "skipped_not_applicable": 185,
+ "strict": {
+  "n": 2490,
+  "agree": 1549,
+  "both_yes": 868,
+  "both_no": 681,
+  "metric_only": 243,
+  "label_only": 698,
+  "po": 0.6220883534136546,
+  "kappa": 0.2645848595043813,
+  "po_lo": 0.6028112449799197,
+  "po_hi": 0.6409638554216868,
+  "kappa_lo": 0.22924625996438558,
+  "kappa_hi": 0.2989004766174318,
+  "resamples": 1000
+ },
+ "substantive": {
+  "n": 2490,
+  "agree": 1538,
+  "both_yes": 885,
+  "both_no": 653,
+  "metric_only": 226,
+  "label_only": 726,
+  "po": 0.6176706827309237,
+  "kappa": 0.2587937105903499,
+  "po_lo": 0.5983935742971888,
+  "po_hi": 0.6373493975903615,
+  "kappa_lo": 0.22407750862971249,
+  "kappa_hi": 0.29431825738360545,
+  "resamples": 1000
+ }
+}

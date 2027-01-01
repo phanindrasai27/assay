@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "external" / "results" / "ragtruth-test.json"
+AGREEMENT = ROOT / "external" / "results" / "agreement-support.json"
 
 #: How the prose names each class of false alarm, and the key the script records it under.
 CLASS_LABELS = {
@@ -102,6 +103,17 @@ class DocsTest(unittest.TestCase):
         self.assertIn("%s of the %s false alarms" % (
             thousands(self.result["by_task"]["Data2txt"]["false_alarms"]),
             thousands(self.all["false_alarms"])), source)
+
+    def test_the_agreement_rows_come_from_the_agreement_file(self):
+        result = json.loads(AGREEMENT.read_text(encoding="utf-8"))
+        for name in ("strict", "substantive"):
+            a = result[name]
+            row = ("| %s | %d | %.3f [%.3f, %.3f] | %.3f [%.3f, %.3f] | %d | %d |"
+                   % (name, a["n"], a["po"], a["po_lo"], a["po_hi"], a["kappa"],
+                      a["kappa_lo"], a["kappa_hi"], a["metric_only"], a["label_only"]))
+            self.check(row, "external/README.md")
+        self.assertIn("%.3f" % result["strict"]["kappa"], self.external,
+                      "external/README.md quotes a kappa the agreement run does not produce")
 
     def test_the_test_count_in_the_readme_is_the_number_of_tests(self):
         counted = 0

@@ -212,6 +212,11 @@ full stop, and title-cased runs that turned a headline into one eight-word name.
 to read, not a gate to put in front of a merge, and `external/README.md` carries the run and the
 classes behind it.
 
+Asked the case-level question instead, which is the unit a pipeline uses, the same metric agrees
+with the same human labels 62% of the time at kappa 0.27. That is fair agreement on the usual scale
+and not good, and it is the number a judge metric has to beat rather than a number to feel fine
+about.
+
 ## What this is not
 
 Not a framework. Seven deterministic metrics, no model, no judge, no key, no network, no cloud.
@@ -223,5 +228,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 69 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 70 tests, no dependencies
 ```
