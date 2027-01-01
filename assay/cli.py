@@ -265,9 +265,14 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
                 "install 'git+https://github.com/phanindrasai27/basis'"
                 % (sys.executable, sys.executable))
         else:
-            probe = subprocess.run([PYTHON, "-c", "import basis"],
-                                   capture_output=True, text=True)
-            if probe.returncode != 0:
+            try:
+                probe = subprocess.run([PYTHON, "-c", "import basis"],
+                                       capture_output=True, text=True)
+                has_reader = probe.returncode == 0
+            except OSError:
+                # the interpreter named in the argv is not on this machine at all
+                has_reader = False
+            if not has_reader:
                 where = shutil.which(PYTHON) or PYTHON
                 problems.append(
                     "the command ids run `%s` (%s), and the family's reader is not installed "

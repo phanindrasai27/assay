@@ -199,5 +199,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 40 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 42 tests, no dependencies
 ```

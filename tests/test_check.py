@@ -4,12 +4,16 @@ These are the tests that matter to a reader who does not trust a convention. Eac
 copy of the package, breaks one thing, and asserts the checker refuses it. If the checker cannot
 be made red, every other green in this repository is a green nobody has tested.
 """
+import argparse
+import contextlib
+import io
 import json
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
+import assay.cli as cli
 from assay.cli import check
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +72,33 @@ class CheckTest(unittest.TestCase):
         code, lines = check(self.root, run_ids=False)
         self.assertEqual(code, 1, "\n".join(lines))
         self.assertTrue(any("support-detections" in line for line in lines), "\n".join(lines))
+
+    def test_a_refusal_is_a_verdict_not_a_traceback(self):
+        # A reviewer's finding: the exit code and the message were right and a Python traceback
+        # was printed above them, because the package summary was built after the refusal.
+        (self.root / "assay" / "metrics" / "vibes.py").write_text('NAME = "vibes"\n')
+        args = argparse.Namespace(root=str(self.root), no_run_ids=True, json=False)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.cmd_check(args)
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", err.getvalue(), err.getvalue())
+        self.assertIn("the package is not proved", out.getvalue())
+        self.assertIn("vibes", out.getvalue())
+
+    def test_a_missing_reader_is_one_line_naming_the_interpreter(self):
+        # The command ids run `python3`, which is not always the interpreter running the check.
+        # When the reader is missing there, the answer is one line with the install command, not
+        # "3 of 5 resolved" and a module error out of a subprocess.
+        was = cli.PYTHON
+        cli.PYTHON = "python3-not-installed-here"
+        try:
+            code, lines = check(ROOT, run_ids=True)
+        finally:
+            cli.PYTHON = was
+        self.assertEqual(code, 1)
+        self.assertTrue(any("One line fixes it" in line for line in lines), "\n".join(lines))
+        self.assertFalse(any("resolved, ran" in line for line in lines), "\n".join(lines))
 
 
 if __name__ == "__main__":
