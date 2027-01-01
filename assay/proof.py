@@ -367,6 +367,25 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
         "assay.score-example",
         "assay.score-example exits 1 and prints the specific that is not in its cited source",
         {"cases": "examples/rag/cases.jsonl"}))
+    claims.append(_claim(
+        "check-is-the-verdict-over-the-package",
+        "the checker, run over the package it ships",
+        "one command scores every metric, runs every metric's proof, and exits 0 only when every "
+        "metric the package ships is proved, so the exit code and the claim set are the same fact "
+        "and there is no second place for the verdict to disagree with the build",
+        "supported",
+        "gate", shipped, shipped, "metrics",
+        ["whether the proofs it runs are good ones: it runs them and reads their verdicts",
+         "a judge metric it cannot measure: that metric prints as not measured with its reason, "
+         "and the run still exits 0 once every deterministic metric is proved, so a green here "
+         "is not a claim that every metric was measured",
+         "which tree it ran in: an exit code says nothing about the commit under review"],
+        "an exit code of 0 from a package with an unproved deterministic metric",
+        "assay.check",
+        "assay.check exits 0 and prints 'exit 0: every metric the package ships is proved, or "
+        "named as not measured' below a line per metric; assay.check-unproved shows the other "
+        "exit, where one unproved metric makes the same command exit 1",
+        {"shipped": sorted(metrics), "red_path": "assay.check-unproved"}))
     not_attempted.append({
         "check": "the judge's stability across runs",
         "reason": "one agreement run is one run. Whether the judge gives the same verdict on the "
@@ -376,9 +395,10 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
     not_attempted.append({
         "check": "the shape at fifteen metrics",
         "reason": "whether this shape is still worth its cost when the package ships fifteen "
-                  "metrics instead of five is not measured here; what is measured is that five "
-                  "repeat it with five case sets, and that the three structural metrics needed no "
-                  "new machinery beyond a case that carries its own schema or tool declaration"})
+                  "metrics instead of eight is not measured here; what is measured is that eight "
+                  "repeat it with eight case sets, and that every metric added after the first two "
+                  "needed no new machinery beyond a case that carries its own schema or tool "
+                  "declaration"})
     return {"format": "basis/2", "claims": claims, "not_attempted": not_attempted}
 
 

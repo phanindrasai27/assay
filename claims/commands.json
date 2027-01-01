@@ -36,11 +36,13 @@
     "python3",
     "-m",
     "assay.cli",
-    "check"
+    "check",
+    "--no-run-ids"
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "every metric the package ships is proved"
+   "contains": "every metric the package ships is proved",
+   "why": "a claim names this id, and the checker runs every id a claim names; without --no-run-ids the run would call itself until the timeout. The build still runs the full check, and `assay check` with the ids is what CI's step is."
   },
   "score-example": {
    "argv": [

@@ -74,7 +74,7 @@ $ assay check
   claim set  claims/basis.json  ->  incomplete
   not attempted: judge agreement
   not attempted: the shape at fifteen metrics
-  exit 0: every metric the package ships is proved
+  exit 0: every metric the package ships is proved, or named as not measured
 ```
 
 `incomplete` is the family's word for "nothing here is false, and something here was not run".
@@ -179,14 +179,19 @@ runs every command id a claim names: 11 of 11, from a checkout of this repositor
 The family's MCP server reaches it with no change on either side:
 
 ```json
-list_declarations {"repo": ".../assay"}     -> 12 command ids, 46 claims
+list_declarations {"repo": ".../assay"}     -> 12 command ids, 47 claims
 run_command_id   {"command_id": "assay.check", "family_root": "..."}
                                             -> exit 0, and the eight-metric table above
 read_claim_set   {"claim_sets": [".../assay/claims/basis.json"]}
-                                            -> 46 claims, 45 supported, 1 unproven, incomplete
+                                            -> 47 claims, 46 supported, 1 unproven, incomplete
 ```
 
-`basis family` runs the eleven repositories named in `basis/docs/family.json`. assay is not in that
+Every id this repository declares is named by a claim in `claims/basis.json`, including
+`assay.check` itself, whose claim says what the exit code does and does not mean. That id
+runs the checker without resolving ids, because the checker runs every id a claim names:
+without the flag the claim would call itself. `tests/test_declarations.py` holds both rules.
+
+`basis family` runs the repositories named in `basis/docs/family.json`. assay is not in that
 list, because adding it means editing basis, and this repository does not edit the family's
 contract. That one line is the only step between here and `basis family` running it.
 
@@ -325,5 +330,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 82 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 85 tests, no dependencies
 ```

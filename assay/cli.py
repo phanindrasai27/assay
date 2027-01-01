@@ -360,8 +360,8 @@ def cmd_check(args) -> int:
     print("\n  claim set  claims/basis.json  ->  %s" % summary["state"])
     for n in payload.get("not_attempted", []):
         print("  not attempted: %s" % n["check"])
-    print("  exit %d: %s" % (code, "every metric the package ships is proved" if code == 0
-                             else "something above is red"))
+    print("  exit %d: %s" % (code, "every metric the package ships is proved, or named as "
+                             "not measured" if code == 0 else "something above is red"))
     return code
 
 

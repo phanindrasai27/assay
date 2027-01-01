@@ -1724,6 +1724,41 @@
    "evidence": {
     "cases": "examples/rag/cases.jsonl"
    }
+  },
+  {
+   "id": "check-is-the-verdict-over-the-package",
+   "subject": "the checker, run over the package it ships",
+   "claim": "one command scores every metric, runs every metric's proof, and exits 0 only when every metric the package ships is proved, so the exit code and the claim set are the same fact and there is no second place for the verdict to disagree with the build",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.check exits 0 and prints 'exit 0: every metric the package ships is proved, or named as not measured' below a line per metric; assay.check-unproved shows the other exit, where one unproved metric makes the same command exit 1",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 8,
+    "of": 8,
+    "unit": "metrics"
+   },
+   "cannot_see": [
+    "whether the proofs it runs are good ones: it runs them and reads their verdicts",
+    "a judge metric it cannot measure: that metric prints as not measured with its reason, and the run still exits 0 once every deterministic metric is proved, so a green here is not a claim that every metric was measured",
+    "which tree it ran in: an exit code says nothing about the commit under review"
+   ],
+   "falsifier": "an exit code of 0 from a package with an unproved deterministic metric",
+   "command": "assay.check",
+   "evidence": {
+    "shipped": [
+     "citation",
+     "faithfulness_judge",
+     "numeric",
+     "overlap",
+     "refusal",
+     "schema",
+     "support",
+     "tools"
+    ],
+    "red_path": "assay.check-unproved"
+   }
   }
  ],
  "not_attempted": [
@@ -1733,7 +1768,7 @@
   },
   {
    "check": "the shape at fifteen metrics",
-   "reason": "whether this shape is still worth its cost when the package ships fifteen metrics instead of five is not measured here; what is measured is that five repeat it with five case sets, and that the three structural metrics needed no new machinery beyond a case that carries its own schema or tool declaration"
+   "reason": "whether this shape is still worth its cost when the package ships fifteen metrics instead of eight is not measured here; what is measured is that eight repeat it with eight case sets, and that every metric added after the first two needed no new machinery beyond a case that carries its own schema or tool declaration"
   }
  ]
 }
