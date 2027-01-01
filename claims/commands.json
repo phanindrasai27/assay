@@ -144,6 +144,19 @@
    "cwd": ".",
    "exit": 0,
    "contains": "->  holds"
+  },
+  "proof-faithfulness-judge": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "faithfulness_judge"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "labelled set"
   }
  }
 }

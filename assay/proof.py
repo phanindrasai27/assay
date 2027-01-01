@@ -26,7 +26,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from . import agreement as agreement_mod
 from . import cases as cases_mod
+from . import judges as judges_mod
 from . import metrics as metrics_mod
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,6 +94,8 @@ class Proof:
 def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
     root = Path(root or ROOT)
     module = module or metrics_mod.discover()[name]
+    if getattr(module, "KIND", "deterministic") == "judge":
+        return _judge(name, root, module)
     proof = metrics_mod.proof_of(name, module)
     score = module.score
     threshold = proof["threshold"]
@@ -228,6 +232,84 @@ def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
     return p
 
 
+def _judge(name: str, root: Path, module) -> Proof:
+    """A judge has no rule to break, so its proof is agreement on labels it did not write.
+
+    With no judge on the machine the claim is `unproven`, not supported and not refuted: the run
+    that would decide it did not happen, and the set says so instead of reporting a number.
+    """
+    proof = metrics_mod.proof_of(name, module)
+    command = proof["command"]
+    bar = proof["agreement_bar"]
+    labelled = cases_mod.load(root / proof["labelled"])
+    p = Proof(metric=name)
+
+    judge = getattr(module, "judge", None) or judges_mod.from_env()
+    if judge is None:
+        p.numbers = {"labelled": len(labelled), "judged": 0, "agreement": None, "kappa": None}
+        p.claims.append(_claim(
+            "%s-agreement" % name,
+            "the %s metric on %d labelled cases it did not write" % (name, len(labelled)),
+            "agreement with the human labels was not measured: no judge is configured on this "
+            "machine, and a judge metric with no agreement run has no number to report",
+            "unproven", "gate", 0, len(labelled), "labelled cases",
+            list(getattr(module, "CANNOT_SEE", [])),
+            "a run in which the judge agrees with the labels often enough to clear the bar fixed "
+            "before it: %s agreement and kappa %s" % (bar["agreement"], bar["kappa"]),
+            command,
+            "%s exits 0 and prints that no judge was configured, so the claim is unproven rather "
+            "than supported" % command,
+            {"labelled": str(proof["labelled"]), "bar": bar}))
+        p.not_attempted.append({
+            "check": "agreement with human labels",
+            "reason": "no judge is configured: set ASSAY_JUDGE_BASE_URL, ASSAY_JUDGE_MODEL and "
+                      "ASSAY_JUDGE_KEY_FILE (or ASSAY_JUDGE_KEY) and run `assay prove --metric %s`"
+                      % name})
+        return p
+
+    verdicts, labels = [], []
+    for case in labelled:
+        result = module.score(case, proof["threshold"], judge=judge)
+        if result.verdict == "not_applicable":
+            continue
+        verdicts.append(result.verdict == "pass")
+        labels.append(bool(case.extra.get("label")))
+    a = agreement_mod.measure(verdicts, labels)
+    constant = agreement_mod.measure([True] * len(labels), labels)
+    p.numbers = {"labelled": len(labelled), "judged": a.n, "agreement": round(a.po, 4),
+                 "kappa": round(a.kappa, 4), "constant_kappa": round(constant.kappa, 4),
+                 "bar": bar, "judge": getattr(judge, "name", "judge")}
+    p.claims.append(_claim(
+        "%s-agreement" % name,
+        "the %s metric on %d labelled cases it did not write" % (name, a.n),
+        "the judge's verdict matches the human label on %d of %d cases (%.1f%%), kappa %.3f "
+        "[%.3f, %.3f], against a bar fixed before the run of %.0f%% agreement and kappa %.2f"
+        % (a.agree, a.n, 100 * a.po, a.kappa, a.kappa_lo, a.kappa_hi,
+           bar["agreement"], bar["kappa"]),
+        "supported" if a.clears(bar) else "refuted",
+        "gate", a.n, a.n, "labelled cases",
+        list(getattr(module, "CANNOT_SEE", [])),
+        "a kappa below %.2f on this labelled set, which is the bar this metric said in advance it "
+        "would have to clear" % bar["kappa"],
+        command,
+        "%s exits 0 and prints the agreement and kappa this claim names" % command,
+        {"agreement": a.as_dict(), "bar": bar}))
+    p.claims.append(_claim(
+        "%s-control-constant" % name,
+        "a judge that says yes to every case, on the same %d labels" % constant.n,
+        "it scores kappa %.3f, so the harness cannot report agreement for a judge that never "
+        "changes its mind" % constant.kappa,
+        "supported" if abs(constant.kappa) < 1e-9 else "refuted",
+        "finding", constant.n, constant.n, "labelled cases",
+        ["whether a real judge is this uninformative: the control shows the statistic works, not "
+         "what a model does"],
+        "a constant judge whose kappa is not zero, which would mean the statistic is wrong",
+        command,
+        "%s exits 0 and prints the control's kappa alongside the judge's" % command,
+        {"kappa": constant.kappa, "labels_yes": sum(1 for l in labels if l)}))
+    return p
+
+
 def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
             strict: bool = True) -> dict:
     """Every metric's proof, plus the package's own claims, as one set."""
@@ -286,10 +368,11 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
         "assay.score-example exits 1 and prints the specific that is not in its cited source",
         {"cases": "examples/rag/cases.jsonl"}))
     not_attempted.append({
-        "check": "judge agreement",
-        "reason": "whether a model judge agrees with this metric's verdicts case by case was "
-                  "not run: the metric has no model in it, and this package ships no key, so "
-                  "there is nothing to compare against until someone runs one"})
+        "check": "the judge's stability across runs",
+        "reason": "one agreement run is one run. Whether the judge gives the same verdict on the "
+                  "same case twice, and how far its kappa moves between runs, is the measurement "
+                  "that would make the agreement number a property of the metric rather than of "
+                  "an afternoon, and it has not been made"})
     not_attempted.append({
         "check": "the shape at fifteen metrics",
         "reason": "whether this shape is still worth its cost when the package ships fifteen "

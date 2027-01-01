@@ -14,7 +14,12 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 
+#: what a deterministic metric must declare to be proved
 REQUIRED = ("command", "claim_set", "threshold", "known_right", "known_wrong", "declared_miss")
+
+#: what a judge metric must declare instead: a labelled set it did not write, and the agreement it
+#: said in advance it would have to reach
+REQUIRED_JUDGE = ("command", "claim_set", "threshold", "labelled", "agreement_bar")
 
 
 class NoProof(Exception):
@@ -61,7 +66,8 @@ def proof_of(name: str, module) -> dict:
             "%s ships no PROOF. A metric without an assay of itself is not shipped here: it can "
             "report a score nobody has any reason to believe. Add a PROOF dict naming the "
             "command that proves it and the case files it is proved on." % name)
-    missing = [k for k in REQUIRED if proof.get(k) in (None, "")]
+    required = REQUIRED_JUDGE if getattr(module, "KIND", "deterministic") == "judge" else REQUIRED
+    missing = [k for k in required if proof.get(k) in (None, "")]
     if missing:
         raise NoProof("%s declares a PROOF with no %s" % (name, ", ".join(missing)))
     return proof

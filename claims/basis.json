@@ -228,6 +228,37 @@
    }
   },
   {
+   "id": "faithfulness_judge-agreement",
+   "subject": "the faithfulness_judge metric on 300 labelled cases it did not write",
+   "claim": "agreement with the human labels was not measured: no judge is configured on this machine, and a judge metric with no agreement run has no number to report",
+   "verdict": "unproven",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-faithfulness-judge exits 0 and prints that no judge was configured, so the claim is unproven rather than supported",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 0,
+    "of": 300,
+    "unit": "labelled cases"
+   },
+   "cannot_see": [
+    "whether the judge is stable across runs: the agreement number is one run, and a second run on the same cases is the measurement that would show it",
+    "a labelled set it did not write is the only thing that makes the number mean anything, and one corpus is one corpus",
+    "the judge's own reasoning is reported and not checked: a verdict with a wrong reason is a right verdict as far as this metric is concerned",
+    "a claim the judge reads as supported because the source is silent, which is the failure a second judge would have to disagree with it about",
+    "anything about cost or latency, which is why a judge metric sits behind the deterministic ones rather than in front of them"
+   ],
+   "falsifier": "a run in which the judge agrees with the labels often enough to clear the bar fixed before it: 0.85 agreement and kappa 0.6",
+   "command": "assay.proof-faithfulness-judge",
+   "evidence": {
+    "labelled": "external/labelled/ragtruth-300.jsonl",
+    "bar": {
+     "agreement": 0.85,
+     "kappa": 0.6
+    }
+   }
+  },
+  {
    "id": "numeric-false-alarms",
    "subject": "the numeric metric on 6 answers known to be right",
    "claim": "0 of 6 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
@@ -1617,7 +1648,7 @@
   },
   {
    "id": "package-every-metric-proved",
-   "subject": "the 7 metrics this package ships",
+   "subject": "the 8 metrics this package ships",
    "claim": "every metric the package ships is discovered by the checker and its proof runs, so a metric cannot be added without an assay of itself",
    "verdict": "supported",
    "kind": "measured",
@@ -1625,8 +1656,8 @@
    "basis": "assay.tests exits 0 and runs the case that adds a metric with no proof and asserts the checker refuses it",
    "emitted_by": "assay prove",
    "coverage": {
-    "n": 7,
-    "of": 7,
+    "n": 8,
+    "of": 8,
     "unit": "metrics"
    },
    "cannot_see": [
@@ -1637,6 +1668,7 @@
    "evidence": {
     "shipped": [
      "citation",
+     "faithfulness_judge",
      "numeric",
      "overlap",
      "refusal",
@@ -1696,8 +1728,8 @@
  ],
  "not_attempted": [
   {
-   "check": "judge agreement",
-   "reason": "whether a model judge agrees with this metric's verdicts case by case was not run: the metric has no model in it, and this package ships no key, so there is nothing to compare against until someone runs one"
+   "check": "the judge's stability across runs",
+   "reason": "one agreement run is one run. Whether the judge gives the same verdict on the same case twice, and how far its kappa moves between runs, is the measurement that would make the agreement number a property of the metric rather than of an afternoon, and it has not been made"
   },
   {
    "check": "the shape at fifteen metrics",

@@ -119,6 +119,39 @@ def _clip(text: str, n: int) -> str:
 
 def _show_proof(name, p, path, summary, quiet=False) -> int:
     n = p.numbers
+    if not quiet and n.get("agreement") is not None:
+        print("assay prove  %s  (judge metric)\n" % name)
+        print("  labelled set    %3d cases it did not write" % n["labelled"])
+        print("  agreement       %.1f%%  kappa %.3f" % (100 * n["agreement"], n["kappa"]))
+        print("  bar fixed first %.0f%% agreement, kappa %.2f" % (
+            n["bar"]["agreement"], n["bar"]["kappa"]))
+        print("  control         a judge that always says yes scores kappa %.3f" % n["constant_kappa"])
+        print("\n  claim set  %s" % path)
+        print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
+              % (summary["claims"], summary["measured"], summary["counts"]["supported"],
+                 summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
+        for c in p.claims:
+            print("    %-9s %-34s %4d/%-4d %s" % (
+                c["verdict"], c["id"], c["coverage"]["n"], c["coverage"]["of"], c["claim"]))
+        print("\n  exit %d: %s" % (summary["exit"], {
+            0: "every claim holds", 1: "a claim is refuted: the judge did not clear the bar",
+            3: "incomplete, not false: the gap is named"}.get(summary["exit"], "")))
+        return summary["exit"]
+    if not quiet and n.get("judged") == 0:
+        print("assay prove  %s  (judge metric)\n" % name)
+        print("  labelled set    %3d cases it did not write" % n["labelled"])
+        print("  agreement       NOT MEASURED: no judge is configured on this machine")
+        print("  to measure it   set ASSAY_JUDGE_BASE_URL, ASSAY_JUDGE_MODEL and "
+              "ASSAY_JUDGE_KEY_FILE, then run this again")
+        print("\n  claim set  %s" % path)
+        print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
+              % (summary["claims"], summary["measured"], summary["counts"]["supported"],
+                 summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
+        for c in p.claims:
+            print("    %-9s %-34s %4d/%-4d %s" % (
+                c["verdict"], c["id"], c["coverage"]["n"], c["coverage"]["of"], c["claim"]))
+        print("\n  exit %d: incomplete, not false: agreement was not measured" % summary["exit"])
+        return summary["exit"]
     if not quiet:
         print("assay prove  %s\n" % name)
         print("  known right     %3d cases   %3d flagged   false alarms%s" % (
@@ -218,7 +251,8 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
             lines.append("  %-12s REFUSED  no proof" % name)
             continue
         missing = []
-        for key in ("known_right", "known_wrong", "declared_miss"):
+        for key in [k for k in ("known_right", "known_wrong", "declared_miss", "labelled")
+                    if k in proof]:
             path = root / proof[key]
             if not path.is_file():
                 missing.append("%s: no case file at %s" % (key, proof[key]))
@@ -230,9 +264,13 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
             lines.append("  %-12s REFUSED  %d problem(s) with its case files" % (name, len(missing)))
             continue
         p = proof_mod.run(name, root, module)
-        bad = [c for c in p.claims if c["verdict"] != "supported"]
+        # refuted is false; unproven is a named gap. The family's reader ranks them the same way
+        # (refuted > incomplete > holds) and a checker that treated both as red would put the
+        # judge metrics in the same column as the proved ones.
+        bad = [c for c in p.claims if c["verdict"] == "refuted"]
+        unproven = [c for c in p.claims if c["verdict"] == "unproven"]
         if bad:
-            problems.extend("%s: %s is %s" % (name, c["id"], c["verdict"]) for c in bad)
+            problems.extend("%s: %s is refuted" % (name, c["id"]) for c in bad)
         committed_path = root / proof["claim_set"]
         stale = []
         if not committed_path.is_file():
@@ -247,12 +285,22 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
                 stale.append("%s does not match the proof that just ran; run "
                              "`assay prove --all --package`" % proof["claim_set"])
         problems.extend("%s: %s" % (name, s) for s in stale)
-        lines.append("  %-12s %-9s %d claims, %d known-right, %d known-wrong, %d declared-miss%s"
-                     % (name, "proved" if not bad and not stale else "RED", len(p.claims),
-                        p.numbers["known_right"], p.numbers["known_wrong"],
-                        p.numbers["declared_miss"],
-                        "" if not (bad or stale) else "  <-- " + "; ".join(
-                            stale + [c["id"] for c in bad])))
+        if getattr(module, "KIND", "deterministic") == "judge":
+            n = p.numbers
+            if n.get("judged"):
+                detail = ("%d labelled, agreement %.3f, kappa %.3f"
+                          % (n["labelled"], n["agreement"], n["kappa"]))
+            else:
+                detail = "%d labelled, NOT MEASURED (no judge)" % n.get("labelled", 0)
+            status = "RED" if (bad or stale) else ("measured" if n.get("judged") else "not measured")
+        else:
+            detail = ("%d claims, %d known-right, %d known-wrong, %d declared-miss"
+                      % (len(p.claims), p.numbers["known_right"], p.numbers["known_wrong"],
+                         p.numbers["declared_miss"]))
+            status = "RED" if (bad or stale) else ("proved" if not unproven else "not measured")
+        lines.append("  %-20s %-13s %s%s" % (
+            name, status, detail,
+            "" if not (bad or stale) else "  <-- " + "; ".join(stale + [c["id"] for c in bad])))
 
     ran = 0
     if run_ids and not problems:

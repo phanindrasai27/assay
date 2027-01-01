@@ -106,9 +106,10 @@ now false, and this package would rather be told than quietly improve.
 
 ## The metrics
 
-Seven, all deterministic, each with its own proof and its own declared blind spot. Two ask what an
-answer says, three ask whether it is a shape the system can use at all, and two are the blunt
-checks worth running on every response rather than on the ones someone remembered to label.
+Seven deterministic metrics and one judge, each with its own proof and its own declared blind spot.
+Two ask what an answer says, three ask whether it is a shape the system can use at all, and two are
+the blunt checks worth running on every response rather than on the ones someone remembered to
+label.
 
 | metric | the question it answers | proved on (right, wrong, declared-miss) |
 |---|---|---|
@@ -119,6 +120,30 @@ checks worth running on every response rather than on the ones someone remembere
 | `refusal` | does it decline when the sources cannot answer, and answer when they can | 6, 6, 4 |
 | `overlap` | how much of the answer's wording is in the retrieved context at all | 6, 6, 3 |
 | `numeric` | does a figure that names the same thing twice keep the same value | 6, 6, 3 |
+
+## The judge metric, and why it looks different
+
+`faithfulness_judge` is the eighth metric and the first whose verdict is not decidable from the
+case: a model reads the answer against its sources and says whether it holds. Two judges give two
+answers, which is the complaint every eval framework earns and none answers with a number a reader
+can re-run.
+
+| | the seven deterministic metrics | the judge metric |
+|---|---|---|
+| how it is proved | a rule broken, one case at a time | agreement with 300 human labels it did not write |
+| the number next to it | known-right, known-wrong, declared-miss counts | agreement and Cohen's kappa, with an interval |
+| what `assay check` says | proved | measured, or NOT MEASURED |
+| what turns it red | a rule it does not catch, or a blind spot that went stale | a kappa below the bar it fixed before the run |
+
+The bar lives in the metric's `PROOF` and is fixed before any run: 85% agreement and kappa 0.6. A
+run below it is refuted; a run that did not happen is unproven, prints NOT MEASURED, and names the
+three environment variables that would measure it. On this machine it is NOT MEASURED, because there
+is no judge here, and a judge metric with no agreement run has no number to report.
+
+The harness is `assay/agreement.py`, and it is tested before it is used: perfect agreement scores 1,
+a judge that never changes its mind scores 0 whatever the set looks like, and the interval has to
+bracket the point estimate. `assay prove --metric faithfulness_judge` prints the agreement, the
+kappa, the interval, the bar and the control, or the line that says none of it was measured.
 
 The three structural ones are the cheapest proofs in the package, because their verdict is
 decidable: a schema violation is a path, an undeclared argument is an argument, and a refusal is a
@@ -219,14 +244,13 @@ about.
 
 ## What this is not
 
-Not a framework. Seven deterministic metrics, no model, no judge, no key, no network, no cloud.
-The judge metrics are the next block, and when they arrive they will be marked differently from
-these: a judge's verdict is not decidable from the case, so it is proved by agreement on a labelled
-set it did not write, and the agreement number goes next to it or it ships as not measured. The thing
+Not a framework. Seven deterministic metrics and one judge, no key in the repository, no network in
+the test suite, no cloud. The judge is configured by environment variable and is NOT MEASURED here,
+which is what the tool says rather than a number it cannot back. The thing
 DeepEval closes, turning a failing production trace into the next eval, is not here and is not
 pretended to be. What is here is the piece none of them ship: a metric whose validity is
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 70 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 81 tests, no dependencies
 ```
