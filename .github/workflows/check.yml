@@ -1,0 +1,35 @@
+name: check
+
+# The point of this file is one line: `assay check` runs as a step, so its exit code is the
+# build's exit code. Not continue-on-error, not `|| true`, not a job that reports and lets the
+# build through. A proof that can be skipped is a proof nobody has to keep.
+#
+# `assay check` exits 0 when every metric the package ships has a proof that runs and holds, and
+# 1 when one does not. It also resolves and runs every command id the claim sets name, so a claim
+# whose command stops printing what it says turns this red.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: install assay and the family's reader
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install 'git+https://github.com/phanindrasai27/basis'
+
+      - name: every metric the package ships is proved
+        run: assay check
+
+      - name: the tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
