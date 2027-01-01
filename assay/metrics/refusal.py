@@ -39,7 +39,8 @@ CANNOT_SEE = [
     "word outside it reads as an answer",
     "whether the question is genuinely unanswerable from the sources, which is the label's claim "
     "and not this metric's",
-    "whether an answer given to an answerable question is right: that is support's question",
+    "whether an answer given to an answerable question is right: that is support's question, and "
+    "an answerable question answered with a fabrication passes here",
     "a refusal that also explains what would answer the question, which this treats as a refusal "
     "and does not read further",
 ]
@@ -72,11 +73,9 @@ def score(case: Case, threshold: float = 1.0) -> Result:
     unsupported = support_result.failures
 
     if answerable:
-        ok = (not refused) and not unsupported
+        ok = not refused
         note = ("declines a question the sources can answer" if refused
-                else "answers, and asserts %d specific(s) the sources do not contain"
-                % len(unsupported) if unsupported
-                else "answers, and asserts nothing the sources do not contain")
+                else "answers rather than declining; whether it is right is support's question")
     else:
         ok = refused and not unsupported
         note = ("answers a question the sources cannot answer" if not refused

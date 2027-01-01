@@ -186,6 +186,52 @@ everything. A module without a `PROOF` is refused by the discovery loop with its
 message, and `tests/test_check.py` builds a package with such a metric and asserts the checker
 exits 1. If that test ever passes, every green in this repository is a green nobody has tested.
 
+## End to end: a pipeline, not a library
+
+A metric library is not what a team needs. What it needs is the same checks pointed at its own
+system, so the tool takes a corpus and a set of questions, retrieves, answers, scores every answer
+with every metric that applies, and proves every metric in the same invocation.
+
+```sh
+assay pipeline --corpus examples/pipeline/corpus.jsonl \
+               --questions examples/pipeline/questions.jsonl --prove
+```
+
+```
+  question citation   numeric    overlap    refusal    support
+  q1       pass       -          pass       pass       pass
+  ...
+  q6       pass       -          pass       FAIL       pass
+
+  6 questions, 6 documents, 30 metric verdicts, 1 failed, 6 not applicable
+    q6  refusal  Support is available from 9am to 6pm on weekdays [1].
+
+  every metric's proof, in the same invocation:
+  citation             proved        6 claims, 8 known-right, 7 known-wrong, 5 declared-miss
+  faithfulness_judge   not measured  300 labelled, NOT MEASURED (no judge)
+  ...
+  exit 1: a metric failed an answer
+```
+
+The sixth question asks for the chief executive's salary. Nothing in the corpus has it, the
+retriever returns the support-hours page anyway, and the extractive generator answers by quoting it.
+Five metrics pass that answer, because its words and its citation are both sound, and `refusal`
+fails it, because there should not have been an answer at all. That is the case for a range rather
+than a metric.
+
+Two generators, and the difference is honest. `extractive` (the default) quotes the passage it
+retrieved: no key, deterministic, a poor writer, and enough to run the whole path in CI. `recorded`
+reads answers from a file, which is how you point this at the system you actually have:
+
+```sh
+assay pipeline ... --answers examples/pipeline/answers-recorded.jsonl
+```
+
+With those answers, q3 fabricates a $2,000 accidental-damage cover and q6 invents a salary, and the
+metrics separate them: `support` and `overlap` fail q3, and q6 adds `refusal`. Retrieval is BM25,
+written out in the module rather than imported, because a dependency there would be one more thing
+between a reader and the number.
+
 ## The family contract
 
 This package carries the same two files as the rest of the family:
@@ -252,5 +298,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 81 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 82 tests, no dependencies
 ```

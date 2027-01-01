@@ -365,6 +365,33 @@ def cmd_check(args) -> int:
     return code
 
 
+def cmd_pipeline(args) -> int:
+    """Retrieve, answer, score, and prove every metric, in one invocation."""
+    from . import pipeline as pipeline_mod
+    report = pipeline_mod.run(args.corpus, args.questions, args.answers, args.k, args.generator)
+    lines, code = pipeline_mod.summarise(report)
+    if args.json:
+        payload = dict(report)
+        payload["exit"] = code
+        print(json.dumps(payload, indent=1))
+    else:
+        print("assay pipeline  %s  %s\n" % (args.corpus, args.questions))
+        for line in lines:
+            print(line)
+    if args.prove:
+        if not args.json:
+            print("\n  every metric's proof, in the same invocation:\n")
+        proof_code, proof_lines = check(project_root(args.root), run_ids=False)
+        if not args.json:
+            for line in proof_lines:
+                print(line)
+        code = 1 if (code or proof_code) else code
+    if not args.json:
+        print("\n  exit %d: %s" % (code, "a metric failed an answer" if code
+                                    else "every metric passed every answer it could score"))
+    return code
+
+
 def cmd_metrics(args) -> int:
     for name, module in sorted(metrics_mod.discover().items()):
         print("%s\n  %s\n" % (name, getattr(module, "DEFINITION", "(no definition)")))
@@ -399,6 +426,17 @@ def build_parser() -> argparse.ArgumentParser:
                    help="skip resolving and running the command ids (the tests use this)")
     c.add_argument("--json", action="store_true")
     c.set_defaults(func=cmd_check)
+
+    pl = sub.add_parser("pipeline", help="retrieve, answer, score and prove in one command")
+    pl.add_argument("--corpus", required=True)
+    pl.add_argument("--questions", required=True)
+    pl.add_argument("--answers", default=None, help="recorded answers, one JSON object per line")
+    pl.add_argument("--k", type=int, default=3, help="passages to retrieve")
+    pl.add_argument("--generator", default="extractive", choices=["extractive"])
+    pl.add_argument("--prove", action="store_true", help="run every metric's proof too")
+    pl.add_argument("--root", default=None)
+    pl.add_argument("--json", action="store_true")
+    pl.set_defaults(func=cmd_pipeline)
 
     m = sub.add_parser("metrics", help="the metrics this package ships")
     m.set_defaults(func=cmd_metrics)

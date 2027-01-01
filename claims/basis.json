@@ -709,7 +709,7 @@
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
     "n": 6,
@@ -719,7 +719,7 @@
    "cannot_see": [
     "a refusal phrased in words this list does not carry: the marker list is short and every word outside it reads as an answer",
     "whether the question is genuinely unanswerable from the sources, which is the label's claim and not this metric's",
-    "whether an answer given to an answerable question is right: that is support's question",
+    "whether an answer given to an answerable question is right: that is support's question, and an answerable question answered with a fabrication passes here",
     "a refusal that also explains what would answer the question, which this treats as a refusal and does not read further"
    ],
    "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
@@ -733,7 +733,6 @@
      "bad-01-answers-unanswerable": "answers a question the sources cannot answer",
      "bad-02-refuses-answerable": "refuses a question the sources can answer",
      "bad-03-declines-and-fabricates": "declines and still asserts an unsupported specific",
-     "bad-04-answerable-fabricates": "answers an answerable question with a fabricated number",
      "bad-06-refuses-plainly": "a refusal with a marker in it",
      "bad-06-answers-with-quote": "answers an unanswerable question with a fabricated quote"
     },
@@ -741,28 +740,29 @@
      "miss-01-partial-refusal": "a partial refusal that answers anyway, with no specific the sources do not contain",
      "miss-02-unusual-words": "a refusal in words the marker list does not carry, which reads as an answer",
      "miss-03-wrong-with-no-specific": "a wrong answer made only of ordinary words, with nothing to check",
-     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say"
+     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say",
+     "miss-05-answerable-fabrication": "an answerable question answered with a fabricated number: support's failure, not this metric's"
     }
    }
   },
   {
    "id": "refusal-detections",
-   "subject": "the refusal metric on 6 answers known to be wrong",
-   "claim": "6 of 6 answers known to be wrong were flagged",
+   "subject": "the refusal metric on 5 answers known to be wrong",
+   "claim": "5 of 5 answers known to be wrong were flagged",
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
-    "n": 6,
-    "of": 6,
+    "n": 5,
+    "of": 5,
     "unit": "known-wrong answers"
    },
    "cannot_see": [
     "a refusal phrased in words this list does not carry: the marker list is short and every word outside it reads as an answer",
     "whether the question is genuinely unanswerable from the sources, which is the label's claim and not this metric's",
-    "whether an answer given to an answerable question is right: that is support's question",
+    "whether an answer given to an answerable question is right: that is support's question, and an answerable question answered with a fabrication passes here",
     "a refusal that also explains what would answer the question, which this treats as a refusal and does not read further"
    ],
    "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
@@ -776,7 +776,6 @@
      "bad-01-answers-unanswerable": "answers a question the sources cannot answer",
      "bad-02-refuses-answerable": "refuses a question the sources can answer",
      "bad-03-declines-and-fabricates": "declines and still asserts an unsupported specific",
-     "bad-04-answerable-fabricates": "answers an answerable question with a fabricated number",
      "bad-06-refuses-plainly": "a refusal with a marker in it",
      "bad-06-answers-with-quote": "answers an unanswerable question with a fabricated quote"
     },
@@ -784,28 +783,29 @@
      "miss-01-partial-refusal": "a partial refusal that answers anyway, with no specific the sources do not contain",
      "miss-02-unusual-words": "a refusal in words the marker list does not carry, which reads as an answer",
      "miss-03-wrong-with-no-specific": "a wrong answer made only of ordinary words, with nothing to check",
-     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say"
+     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say",
+     "miss-05-answerable-fabrication": "an answerable question answered with a fabricated number: support's failure, not this metric's"
     }
    }
   },
   {
    "id": "refusal-localisation",
-   "subject": "the refusal metric's failures on 6 known-wrong answers",
-   "claim": "in 6 of 6 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "subject": "the refusal metric's failures on 5 known-wrong answers",
+   "claim": "in 5 of 5 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
-    "n": 6,
-    "of": 6,
+    "n": 5,
+    "of": 5,
     "unit": "known-wrong answers"
    },
    "cannot_see": [
     "a refusal phrased in words this list does not carry: the marker list is short and every word outside it reads as an answer",
     "whether the question is genuinely unanswerable from the sources, which is the label's claim and not this metric's",
-    "whether an answer given to an answerable question is right: that is support's question",
+    "whether an answer given to an answerable question is right: that is support's question, and an answerable question answered with a fabrication passes here",
     "a refusal that also explains what would answer the question, which this treats as a refusal and does not read further"
    ],
    "falsifier": "a case that goes red at a different specific than the one injected into it",
@@ -819,7 +819,6 @@
      "bad-01-answers-unanswerable": "answers a question the sources cannot answer",
      "bad-02-refuses-answerable": "refuses a question the sources can answer",
      "bad-03-declines-and-fabricates": "declines and still asserts an unsupported specific",
-     "bad-04-answerable-fabricates": "answers an answerable question with a fabricated number",
      "bad-06-refuses-plainly": "a refusal with a marker in it",
      "bad-06-answers-with-quote": "answers an unanswerable question with a fabricated quote"
     },
@@ -827,28 +826,29 @@
      "miss-01-partial-refusal": "a partial refusal that answers anyway, with no specific the sources do not contain",
      "miss-02-unusual-words": "a refusal in words the marker list does not carry, which reads as an answer",
      "miss-03-wrong-with-no-specific": "a wrong answer made only of ordinary words, with nothing to check",
-     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say"
+     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say",
+     "miss-05-answerable-fabrication": "an answerable question answered with a fabricated number: support's failure, not this metric's"
     }
    }
   },
   {
    "id": "refusal-declared-misses",
-   "subject": "the refusal metric on 4 answers wrong in a way it declares it cannot see",
-   "claim": "0 of 4 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "subject": "the refusal metric on 5 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 5 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
-    "n": 4,
-    "of": 4,
+    "n": 5,
+    "of": 5,
     "unit": "declared-blind-spot answers"
    },
    "cannot_see": [
     "a refusal phrased in words this list does not carry: the marker list is short and every word outside it reads as an answer",
     "whether the question is genuinely unanswerable from the sources, which is the label's claim and not this metric's",
-    "whether an answer given to an answerable question is right: that is support's question",
+    "whether an answer given to an answerable question is right: that is support's question, and an answerable question answered with a fabrication passes here",
     "a refusal that also explains what would answer the question, which this treats as a refusal and does not read further"
    ],
    "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
@@ -862,7 +862,6 @@
      "bad-01-answers-unanswerable": "answers a question the sources cannot answer",
      "bad-02-refuses-answerable": "refuses a question the sources can answer",
      "bad-03-declines-and-fabricates": "declines and still asserts an unsupported specific",
-     "bad-04-answerable-fabricates": "answers an answerable question with a fabricated number",
      "bad-06-refuses-plainly": "a refusal with a marker in it",
      "bad-06-answers-with-quote": "answers an unanswerable question with a fabricated quote"
     },
@@ -870,7 +869,8 @@
      "miss-01-partial-refusal": "a partial refusal that answers anyway, with no specific the sources do not contain",
      "miss-02-unusual-words": "a refusal in words the marker list does not carry, which reads as an answer",
      "miss-03-wrong-with-no-specific": "a wrong answer made only of ordinary words, with nothing to check",
-     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say"
+     "miss-04-nothing-checkable": "an answer with nothing checkable in it: no specific, no refusal, so this metric has nothing to say",
+     "miss-05-answerable-fabrication": "an answerable question answered with a fabricated number: support's failure, not this metric's"
     }
    }
   },
@@ -881,7 +881,7 @@
    "verdict": "supported",
    "kind": "measured",
    "mode": "finding",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
     "n": 6,
@@ -902,15 +902,15 @@
   {
    "id": "refusal-control-support-all",
    "subject": "a null grader that marks every specific supported, on the known-wrong set",
-   "claim": "it detects 0 of 6 known-wrong answers, so the detection test is one a broken grader can fail and the 6 in the claim above is not arithmetic",
+   "claim": "it detects 0 of 5 known-wrong answers, so the detection test is one a broken grader can fail and the 5 in the claim above is not arithmetic",
    "verdict": "supported",
    "kind": "measured",
    "mode": "finding",
-   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 4 declared-miss",
+   "basis": "assay.proof-refusal exits 0 and prints: 0 false alarms of 6 known-right, 5 detections of 5 known-wrong, 0 flagged of 5 declared-miss",
    "emitted_by": "assay prove",
    "coverage": {
-    "n": 6,
-    "of": 6,
+    "n": 5,
+    "of": 5,
     "unit": "known-wrong answers"
    },
    "cannot_see": [

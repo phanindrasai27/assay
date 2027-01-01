@@ -113,6 +113,13 @@ class RefusalTest(unittest.TestCase):
                                    sources=self.source, answerable=False))
         self.assertEqual(r.verdict, "fail")
 
+    def test_an_answerable_question_answered_with_a_fabrication_passes_here(self):
+        # refusal decides whether there should have been an answer; support decides whether it is
+        # right. A metric that did both would fail one answer twice and tell a reader less.
+        r = self.metric.score(case("Refunds over $5,000 need sign-off [1].",
+                                   sources=self.source, answerable=True))
+        self.assertEqual(r.verdict, "pass")
+
     def test_a_partial_refusal_passes_and_is_the_declared_blind_spot(self):
         r = self.metric.score(case("I can't answer that fully, but refunds over $500 need sign-off.",
                                    sources=self.source, answerable=False))
