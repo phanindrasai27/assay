@@ -204,6 +204,15 @@ everything. A module without a `PROOF` is refused by the discovery loop with its
 message, and `tests/test_check.py` builds a package with such a metric and asserts the checker
 exits 1. If that test ever passes, every green in this repository is a green nobody has tested.
 
+A judge metric adds one thing and loses one. Set `KIND = "judge"` on the module and point it at
+the agreement harness instead of a proof: it is measured against a labelled set the repository did
+not write, and it publishes a kappa with an interval or it publishes nothing. The proof registry
+still has to know about it, or `assay check` cannot report it, but its line reads `not measured`
+with the reason rather than `proved`, and no score of its own is ever printed. A judge metric that
+reaches agreement worth publishing gets its number in `external/results/` beside the deterministic
+proofs; one that does not stays `NOT MEASURED` until it does, and the checker is the thing that
+keeps that distinction honest.
+
 ## End to end: a pipeline, not a library
 
 A metric library is not what a team needs. What it needs is the same checks pointed at its own
