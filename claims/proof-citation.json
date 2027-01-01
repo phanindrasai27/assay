@@ -192,7 +192,8 @@
     "unit": "known-right answers"
    },
    "cannot_see": [
-    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
    ],
    "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
    "command": "assay.proof-citation",
@@ -216,7 +217,8 @@
     "unit": "known-wrong answers"
    },
    "cannot_see": [
-    "nothing: this is a control, and its only job is to be wrong in the way a broken grader is wrong"
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
    ],
    "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
    "command": "assay.proof-citation",

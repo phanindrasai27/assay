@@ -200,8 +200,10 @@ def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
         % (len(control_fa), len(good)),
         "supported" if len(control_fa) == len(good) else "refuted",
         "finding", len(good), len(good), "known-right answers",
-        ["nothing: this is a control, and its only job is to be wrong in the way a broken "
-         "grader is wrong"],
+        ["whether the real metric behaves like this control: the control shows the test can "
+         "fail, not that the metric is good",
+         "a subtler broken grader than one that says no to every specific, which the known-right "
+         "set is not designed to catch"],
         "a null grader that passes the known-right set, which would mean the known-right set "
         "cannot detect a grader that always says no",
         command, basis_line,
@@ -215,8 +217,10 @@ def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
         % (len(control_det), len(bad), len(detections)),
         "supported" if len(control_det) == 0 else "refuted",
         "finding", len(bad), len(bad), "known-wrong answers",
-        ["nothing: this is a control, and its only job is to be wrong in the way a broken "
-         "grader is wrong"],
+        ["whether the real metric behaves like this control: the control shows the test can "
+         "fail, not that the metric is good",
+         "a subtler broken grader than one that says no to every specific, which the known-right "
+         "set is not designed to catch"],
         "a null grader that detects a known-wrong answer, which would mean the known-wrong set "
         "is detecting something other than the check",
         command, basis_line,
