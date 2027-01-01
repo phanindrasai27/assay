@@ -1,0 +1,219 @@
+{
+ "split": "test",
+ "quality": "good",
+ "responses": 2675,
+ "seconds": 8.2,
+ "by_task": {
+  "Summary": {
+   "responses": 900,
+   "specifics": 7938,
+   "clean": 7141,
+   "responses_with_a_label": 204,
+   "missed": 143,
+   "spans_with_no_specific": 118,
+   "false_alarms": 595,
+   "caught": 55,
+   "responses_flagged": 445,
+   "flagged_implicit_true": 4
+  },
+  "Data2txt": {
+   "responses": 900,
+   "responses_with_a_label": 579,
+   "specifics": 8793,
+   "clean": 7076,
+   "false_alarms": 1165,
+   "missed": 295,
+   "responses_flagged": 658,
+   "spans_with_no_specific": 757,
+   "caught": 252,
+   "flagged_implicit_true": 5
+  },
+  "QA": {
+   "responses": 875,
+   "specifics": 4129,
+   "clean": 3355,
+   "false_alarms": 491,
+   "responses_flagged": 276,
+   "responses_with_a_label": 160,
+   "caught": 167,
+   "missed": 93,
+   "spans_with_no_specific": 115,
+   "flagged_implicit_true": 23
+  }
+ },
+ "examples": {
+  "missed": [
+   {
+    "response_id": "28",
+    "model": "llama-2-13b-chat",
+    "task": "Summary",
+    "specific": "Keonna Thomas",
+    "kind": "name",
+    "note": "",
+    "labels": [
+     "Evident Conflict"
+    ]
+   },
+   {
+    "response_id": "28",
+    "model": "llama-2-13b-chat",
+    "task": "Summary",
+    "specific": "Philadelphia",
+    "kind": "name",
+    "note": "",
+    "labels": [
+     "Evident Conflict"
+    ]
+   },
+   {
+    "response_id": "28",
+    "model": "llama-2-13b-chat",
+    "task": "Summary",
+    "specific": "ISIS",
+    "kind": "identifier",
+    "note": "",
+    "labels": [
+     "Evident Conflict"
+    ]
+   },
+   {
+    "response_id": "29",
+    "model": "llama-2-70b-chat",
+    "task": "Summary",
+    "specific": "26",
+    "kind": "number",
+    "note": "",
+    "labels": [
+     "Evident Conflict"
+    ]
+   },
+   {
+    "response_id": "44",
+    "model": "mistral-7B-instruct",
+    "task": "Summary",
+    "specific": "Linked",
+    "kind": "name",
+    "note": "",
+    "labels": [
+     "Evident Conflict"
+    ]
+   }
+  ],
+  "false_alarm": [
+   {
+    "response_id": "44",
+    "model": "mistral-7B-instruct",
+    "task": "Summary",
+    "specific": "Recalls Products Amid Listeria",
+    "kind": "name",
+    "note": "not in 1",
+    "labels": []
+   },
+   {
+    "response_id": "69",
+    "model": "llama-2-7b-chat",
+    "task": "Summary",
+    "specific": "Republican Senator",
+    "kind": "name",
+    "note": "not in 1",
+    "labels": []
+   },
+   {
+    "response_id": "71",
+    "model": "llama-2-70b-chat",
+    "task": "Summary",
+    "specific": "Kentucky Senator",
+    "kind": "name",
+    "note": "not in 1",
+    "labels": []
+   },
+   {
+    "response_id": "121",
+    "model": "gpt-3.5-turbo-0613",
+    "task": "Summary",
+    "specific": "10 years",
+    "kind": "number",
+    "note": "not in 1",
+    "labels": []
+   },
+   {
+    "response_id": "123",
+    "model": "llama-2-7b-chat",
+    "task": "Summary",
+    "specific": "7 years",
+    "kind": "number",
+    "note": "not in 1",
+    "labels": []
+   }
+  ],
+  "implicit_true": [
+   {
+    "response_id": "2067",
+    "model": "llama-2-7b-chat",
+    "task": "Summary",
+    "specific": "80 km",
+    "kind": "number",
+    "note": "not in 1",
+    "labels": [
+     "Subtle Baseless Info"
+    ]
+   },
+   {
+    "response_id": "3638",
+    "model": "mistral-7B-instruct",
+    "task": "Summary",
+    "specific": "United States",
+    "kind": "name",
+    "note": "not in 1",
+    "labels": [
+     "Subtle Baseless Info"
+    ]
+   },
+   {
+    "response_id": "4119",
+    "model": "llama-2-7b-chat",
+    "task": "Summary",
+    "specific": "$750,000",
+    "kind": "number",
+    "note": "not in 1",
+    "labels": [
+     "Subtle Baseless Info"
+    ]
+   },
+   {
+    "response_id": "4120",
+    "model": "llama-2-13b-chat",
+    "task": "Summary",
+    "specific": "$750,000",
+    "kind": "number",
+    "note": "not in 1",
+    "labels": [
+     "Subtle Baseless Info"
+    ]
+   },
+   {
+    "response_id": "5764",
+    "model": "llama-2-13b-chat",
+    "task": "Data2txt",
+    "specific": "Yelp",
+    "kind": "name",
+    "note": "not in 1",
+    "labels": [
+     "Subtle Baseless Info"
+    ]
+   }
+  ]
+ },
+ "all": {
+  "responses": 2675,
+  "specifics": 20860,
+  "clean": 17572,
+  "responses_with_a_label": 943,
+  "missed": 531,
+  "spans_with_no_specific": 990,
+  "false_alarms": 2251,
+  "caught": 474,
+  "responses_flagged": 1379,
+  "flagged_implicit_true": 32
+ }
+}

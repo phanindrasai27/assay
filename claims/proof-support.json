@@ -23,7 +23,10 @@
     "a date written 03/04/2026, which is two different days depending on the country",
     "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
     "a specific inside a table or an image, which is not text this metric reads",
-    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one",
+    "a number the source writes as a word: 'seven years' against '7 years', which the external measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "an abbreviation the source uses instead of the word the answer wrote: 'CA' against 'California', 'Sunday' against 'Sundays'",
+    "a source that is a structured record rather than prose, where the answer paraphrases a field: data-to-text is 1,165 of the 2,251 false alarms the external run found"
    ],
    "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
    "command": "assay.proof-support",
@@ -78,7 +81,10 @@
     "a date written 03/04/2026, which is two different days depending on the country",
     "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
     "a specific inside a table or an image, which is not text this metric reads",
-    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one",
+    "a number the source writes as a word: 'seven years' against '7 years', which the external measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "an abbreviation the source uses instead of the word the answer wrote: 'CA' against 'California', 'Sunday' against 'Sundays'",
+    "a source that is a structured record rather than prose, where the answer paraphrases a field: data-to-text is 1,165 of the 2,251 false alarms the external run found"
    ],
    "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
    "command": "assay.proof-support",
@@ -133,7 +139,10 @@
     "a date written 03/04/2026, which is two different days depending on the country",
     "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
     "a specific inside a table or an image, which is not text this metric reads",
-    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one",
+    "a number the source writes as a word: 'seven years' against '7 years', which the external measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "an abbreviation the source uses instead of the word the answer wrote: 'CA' against 'California', 'Sunday' against 'Sundays'",
+    "a source that is a structured record rather than prose, where the answer paraphrases a field: data-to-text is 1,165 of the 2,251 false alarms the external run found"
    ],
    "falsifier": "a case that goes red at a different specific than the one injected into it",
    "command": "assay.proof-support",
@@ -188,7 +197,10 @@
     "a date written 03/04/2026, which is two different days depending on the country",
     "a percentage written as a decimal (5% against 0.05), which is arithmetic this metric does not do",
     "a specific inside a table or an image, which is not text this metric reads",
-    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one"
+    "a one-word name at the start of a sentence, where a capital letter is not evidence of a name and this metric does not treat it as one",
+    "a number the source writes as a word: 'seven years' against '7 years', which the external measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "an abbreviation the source uses instead of the word the answer wrote: 'CA' against 'California', 'Sunday' against 'Sundays'",
+    "a source that is a structured record rather than prose, where the answer paraphrases a field: data-to-text is 1,165 of the 2,251 false alarms the external run found"
    ],
    "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
    "command": "assay.proof-support",

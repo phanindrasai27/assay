@@ -233,8 +233,10 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
             stale.append("no committed claim set at %s" % proof["claim_set"])
         else:
             committed = json.loads(committed_path.read_text(encoding="utf-8"))
-            fresh = {c["id"]: (c["verdict"], c["coverage"]) for c in p.claims}
-            have = {c["id"]: (c["verdict"], c["coverage"]) for c in committed.get("claims", [])}
+            # The whole claim, not just its verdict: a claim whose cannot_see list has gone out
+            # of date is a claim that says something the proof no longer says.
+            fresh = {c["id"]: c for c in p.claims}
+            have = {c["id"]: c for c in committed.get("claims", [])}
             if fresh != have:
                 stale.append("%s does not match the proof that just ran; run "
                              "`assay prove --all --package`" % proof["claim_set"])

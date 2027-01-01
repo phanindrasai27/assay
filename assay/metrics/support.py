@@ -62,6 +62,12 @@ CANNOT_SEE = [
     "a specific inside a table or an image, which is not text this metric reads",
     "a one-word name at the start of a sentence, where a capital letter is not evidence of a "
     "name and this metric does not treat it as one",
+    "a number the source writes as a word: 'seven years' against '7 years', which the external "
+    "measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "an abbreviation the source uses instead of the word the answer wrote: 'CA' against "
+    "'California', 'Sunday' against 'Sundays'",
+    "a source that is a structured record rather than prose, where the answer paraphrases a "
+    "field: data-to-text is 1,165 of the 2,251 false alarms the external run found",
 ]
 
 SENT = re.compile(r"[^.!?\n]+[.!?]*")

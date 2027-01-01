@@ -247,10 +247,22 @@ def tokens(text: str) -> list:
             out.append(Tok(raw.lower(), m.start(), m.start() + len(raw), "identifier", raw))
         else:
             raw = m.group(0)
-            core = raw.strip(".'\u2019-")
-            if not core:
+            # The word pattern swallows a full stop so that U.S. and example.com stay one
+            # token. A full stop at the end is the sentence's, not the word's, and leaving it
+            # on the token end made two sentences read as one name.
+            display = raw.rstrip(".'\u2019-").lstrip(".'\u2019-")
+            if not display:
                 continue
-            out.append(Tok(core.lower(), m.start(), m.start() + len(core), "word", core))
+            # A possessive names the same thing: "Blue Bell's" is Blue Bell. And a hyphen is
+            # the same word joined differently: Wi-Fi, WiFi and wifi are one name, and a
+            # comparison that says otherwise reports a fabrication on a correct answer.
+            # The canonical form carries both rules; the raw form keeps the answer's spelling,
+            # so the evidence a reader sees is the answer's and not this module's rewrite.
+            canon_word = re.sub(r"['\u2019]s$", "", display).replace("-", "")
+            if not canon_word:
+                continue
+            at = m.start() + (len(raw) - len(raw.lstrip(".'\u2019-")))
+            out.append(Tok(canon_word.lower(), at, at + len(display), "word", display))
     return out
 
 
@@ -282,8 +294,14 @@ class Specific:
         return out
 
 
+def _bare(tok: Tok) -> str:
+    """The word without the punctuation the sentence put on it."""
+    return tok.raw.strip(".'\u2019-")
+
+
 def _is_name(tok: Tok) -> bool:
-    return tok.kind == "word" and tok.raw[:1].isupper() and tok.raw.lower() not in STOP
+    word = _bare(tok)
+    return tok.kind == "word" and word[:1].isupper() and word.lower() not in STOP
 
 
 def sentence_initial(text: str, at: int) -> bool:
@@ -294,7 +312,7 @@ def sentence_initial(text: str, at: int) -> bool:
     a one-word name at the start of a sentence is not checked.
     """
     before = text[:at].rstrip()
-    return not before or before[-1] in ".!?\n:"
+    return not before or before[-1] in ".!?\n:\"'\u201c\u201d\u2018\u2019()[]-\u2013\u2014*|>"
 
 
 def _is_identifier(tok: Tok) -> bool:
@@ -302,10 +320,10 @@ def _is_identifier(tok: Tok) -> bool:
         return True
     if tok.kind != "word":
         return False
-    raw = tok.raw
-    if any(c.isdigit() for c in raw):
+    word = _bare(tok)
+    if any(c.isdigit() for c in word):
         return True
-    return raw.isupper() and len(raw) >= 3
+    return word.isupper() and len(word) >= 3
 
 
 def specifics(answer: str) -> list:
@@ -348,12 +366,18 @@ def specifics(answer: str) -> list:
     def flush_names():
         if not name_run:
             return
-        start, end = name_run[0].start, name_run[-1].end
-        phrase = answer[start:end]
-        # a single word at the start of a sentence is a capital, not a name; a run of two or
-        # more is a name wherever it sits.
-        if not (len(name_run) == 1 and run_initial[0]):
-            found.append(Specific(phrase, "name", tuple(t.canon for t in name_run), start, end))
+        # A run longer than four words is a headline, not a name. Splitting it keeps the check
+        # on names, and stops a sentence written in title case from becoming one enormous
+        # specific that has to appear in the source word for word.
+        for i in range(0, len(name_run), 4):
+            run = name_run[i:i + 4]
+            start, end = run[0].start, run[-1].end
+            phrase = answer[start:end]
+            # a single word at the start of a sentence is a capital, not a name; a run of two or
+            # more is a name wherever it sits.
+            if len(run) == 1 and (i or run_initial[0]):
+                continue
+            found.append(Specific(phrase, "name", tuple(t.canon for t in run), start, end))
         name_run.clear()
         run_initial[0] = False
 

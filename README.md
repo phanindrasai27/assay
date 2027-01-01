@@ -169,6 +169,28 @@ red rather than counted as a pass. That was not a workaround. It is the rule tha
 version of the citation proof fail, correctly, on a known-right case that carried no checkable
 specific.
 
+## The external measurement
+
+The proof above has a weakness the README does not hide: the known-right set was written by the
+same hand as the normaliser. The fix is answers and sources from another hand, so the metric was
+run against [RAGTruth](https://github.com/ParticleMedia/RAGTruth) (MIT): 17,790 responses from six
+real models over retrieved sources, labelled by humans at the word level. On the 2,675-response
+test split, measured per specific:
+
+| | number | rate |
+|---|---|---|
+| fabricated specifics caught | 474 of 1,005 | 47.2% |
+| correct specifics flagged (false alarms) | 2,251 of 19,823 | 11.4% |
+| hallucination spans with no specific to check | 990 | the larger half of the failures |
+| correct but absent from the source, flagged | 32 | right by the definition, wrong by the label |
+
+Reading the false alarms rather than the rate is what produced four fixes: possessives (`Blue
+Bell's` against Blue Bell), hyphens (`Wi-Fi` against `WiFi`), a word that swallowed the sentence's
+full stop, and title-cased runs that turned a headline into one eight-word name. They took false
+alarms from 13.1% to 11.1%. About one in nine correct specifics flagged is a signal to read, not a gate
+to put in front of a merge, and it says so in `external/README.md` where the run and its classes
+are.
+
 ## What this is not
 
 Not a framework. Two metrics, no judge, no model, no key, no network, no cloud. The thing
