@@ -63,7 +63,7 @@ CANNOT_SEE = [
     "a one-word name at the start of a sentence, where a capital letter is not evidence of a "
     "name and this metric does not treat it as one",
     "a number the source writes as a word: 'seven years' against '7 years', which the external "
-    "measurement on RAGTruth found to be 773 of 2,223 false alarms",
+    "measurement on RAGTruth found to be 773 of 2,251 false alarms",
     "an abbreviation the source uses instead of the word the answer wrote: 'CA' against "
     "'California', 'Sunday' against 'Sundays'",
     "a source that is a structured record rather than prose, where the answer paraphrases a "

@@ -56,11 +56,10 @@ check there, and that number is the declared blind spot with a size on it.
 
 ## What the corpus found, and what changed because of it
 
-The first run of this script, before any of the fixes below, produced **2,690 false alarms of
-20,553 clean specifics (13.1%)** and caught **515 of 1,052 (49.0%)**. The run committed in
-`results/ragtruth-test.json` is after them: **2,251 of 19,823 (11.4%)** and **474 of 1,005
-(47.2%)**. Reading the false alarms
-rather than the rate is what produced the fixes:
+Reading the false alarms rather than the rate is what produced the fixes below. Each one has a
+test in `tests/test_specifics.py`, and the run committed in `results/ragtruth-test.json` is the run
+after them. The repository cannot reproduce the run before them, so it does not quote that run's
+rates: a number nobody can re-derive is the thing this project exists to catch.
 
 | what was wrong | what it looked like | fix |
 |---|---|---|
@@ -69,10 +68,9 @@ rather than the rate is what produced the fixes:
 | a full stop was part of the word | `United States. Thomas` read as one name, so the name was not in the source | the word token ends before the sentence's full stop |
 | title case is not a name | a headline became one eight-word specific that had to appear verbatim | runs longer than four words are split |
 
-False alarms went from 13.1% to 11.4% and recall moved from 49.0% to 47.2%. The recall change is
-the cost of the last fix: a long title-cased run is now checked in pieces, so a hallucination that
-spans the whole run is caught piece by piece rather than once. Both directions are on the table
-because both were measured.
+The last fix trades one error for another: a title-cased run checked in pieces catches a
+hallucination piece by piece rather than once. That is a change in which error the metric makes,
+not an improvement, and it is why the four are listed together rather than as a score.
 
 ## What the remaining false alarms are
 

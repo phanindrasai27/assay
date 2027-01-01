@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,6 +28,10 @@ from . import metrics as metrics_mod
 from . import proof as proof_mod
 
 ROOT = Path(__file__).resolve().parent.parent
+
+#: The interpreter the claim sets name in their argv. It is not necessarily the interpreter
+#: running this check, which is why check() probes it before believing a single command id.
+PYTHON = "python3"
 
 
 def project_root(explicit=None) -> Path:
@@ -253,9 +259,22 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
         try:
             from basis.commands import Registry, Unresolved
         except ImportError:
-            problems.append("basis is not installed, so no command id could be resolved: "
-                            "pip install 'git+https://github.com/phanindrasai27/basis'")
+            problems.append(
+                "the family's reader is not installed in the interpreter running this check (%s), "
+                "so no claim that names a command could resolve. One line fixes it: %s -m pip "
+                "install 'git+https://github.com/phanindrasai27/basis'"
+                % (sys.executable, sys.executable))
         else:
+            probe = subprocess.run([PYTHON, "-c", "import basis"],
+                                   capture_output=True, text=True)
+            if probe.returncode != 0:
+                where = shutil.which(PYTHON) or PYTHON
+                problems.append(
+                    "the command ids run `%s` (%s), and the family's reader is not installed "
+                    "there, so no claim that names a command could resolve. One line fixes it: "
+                    "%s -m pip install 'git+https://github.com/phanindrasai27/basis'"
+                    % (PYTHON, where, where))
+                return 1, lines + ["  " + p for p in problems]
             registry = Registry(root.parent)
             payload = proof_mod.package(root, metrics)
             ids = sorted({c["command"] for c in payload["claims"]})
@@ -279,6 +298,10 @@ def cmd_check(args) -> int:
     print("assay check\n")
     for line in lines:
         print(line)
+    if code:
+        print("\n  exit 1: the package is not proved. Nothing above is green by accident, and "
+              "nothing below it was run.")
+        return 1
     payload = proof_mod.package(root)
     summary = proof_mod.state(payload)
     print("\n  claim set  claims/basis.json  ->  %s" % summary["state"])

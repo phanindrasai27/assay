@@ -116,8 +116,8 @@ on purpose:
 | `Refunds over $500 need sign-off.` | says $500 | pass | **fail** |
 | `Refunds over $900 need sign-off [1].` | says $500 | **fail** | pass |
 
-Citation is the shape repeated. It needed 60 lines of code, three case files, and a
-`commands.json` entry. No new machinery: the sentence splitter and the citation resolver moved
+Citation is the shape repeated. It needed a module, three case files, and a `commands.json`
+entry. No new machinery: the sentence splitter and the citation resolver moved
 into `assay/attribution.py` and both metrics use them.
 
 Whether the shape still holds at fifteen metrics is a different question, and the package does
@@ -186,10 +186,10 @@ test split, measured per specific:
 
 Reading the false alarms rather than the rate is what produced four fixes: possessives (`Blue
 Bell's` against Blue Bell), hyphens (`Wi-Fi` against `WiFi`), a word that swallowed the sentence's
-full stop, and title-cased runs that turned a headline into one eight-word name. They took false
-alarms from 13.1% to 11.1%. About one in nine correct specifics flagged is a signal to read, not a gate
-to put in front of a merge, and it says so in `external/README.md` where the run and its classes
-are.
+full stop, and title-cased runs that turned a headline into one eight-word name. The run in
+`external/results/` is the one after them. About one in nine correct specifics flagged is a signal
+to read, not a gate to put in front of a merge, and `external/README.md` carries the run and the
+classes behind it.
 
 ## What this is not
 
@@ -199,5 +199,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 33 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 40 tests, no dependencies
 ```

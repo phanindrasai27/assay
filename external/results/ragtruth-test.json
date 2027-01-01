@@ -2,7 +2,9 @@
  "split": "test",
  "quality": "good",
  "responses": 2675,
- "seconds": 8.2,
+ "corpus_responses": 17790,
+ "corpus_sources": 2965,
+ "seconds": 8.8,
  "by_task": {
   "Summary": {
    "responses": 900,
@@ -40,6 +42,17 @@
    "spans_with_no_specific": 115,
    "flagged_implicit_true": 23
   }
+ },
+ "false_alarm_classes": {
+  "name:none": 1010,
+  "number:none": 773,
+  "name:all": 127,
+  "name:some": 119,
+  "identifier:none": 99,
+  "quote:some": 86,
+  "quote:all": 31,
+  "date:none": 3,
+  "quote:none": 3
  },
  "examples": {
   "missed": [

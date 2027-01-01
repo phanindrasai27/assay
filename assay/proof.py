@@ -228,14 +228,22 @@ def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
     return p
 
 
-def package(root: Optional[Path] = None, metrics: Optional[dict] = None) -> dict:
+def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
+            strict: bool = True) -> dict:
     """Every metric's proof, plus the package's own claims, as one set."""
     root = Path(root or ROOT)
     metrics = metrics if metrics is not None else metrics_mod.discover()
     claims = []
     not_attempted = []
     for name, module in sorted(metrics.items()):
-        claims.extend(run(name, root, module).claims)
+        try:
+            claims.extend(run(name, root, module).claims)
+        except metrics_mod.NoProof:
+            if strict:
+                raise
+            # a metric with no proof is already a named refusal in the checker; the package set
+            # is not the place to raise it a second time as a traceback
+            continue
     shipped = len(metrics)
     claims.append(_claim(
         "package-every-metric-proved",

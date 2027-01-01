@@ -97,6 +97,8 @@ def main(argv=None) -> int:
     started = time.time()
     by_task = defaultdict(Counter)
     examples = defaultdict(list)
+    classes = Counter()
+    hay_cache = {}
 
     for row, source in rows:
         task = source["task_type"]
@@ -112,6 +114,11 @@ def main(argv=None) -> int:
         flagged_any = False
         seen_span = set()
         spans = [(sp.start, sp.end) for sp in specifics_for(case)]
+        source_key = row["source_id"]
+        if source_key not in hay_cache:
+            from assay import specifics as S
+            hay_cache[source_key] = {t.canon for t in S.tokens(case.sources[0].text)}
+        hay = hay_cache[source_key]
         for index, finding in enumerate(result.findings):
             spec = spans[index] if index < len(spans) else (0, 0)
             counters["specifics"] += 1
@@ -133,6 +140,14 @@ def main(argv=None) -> int:
                     _example(examples, "implicit_true", row, source, finding, implicit)
                 else:
                     counters["false_alarms"] += 1
+                    # is this specific absent from the source entirely, or present in pieces?
+                    spec_tokens = [sp.canon for sp in specifics_for(case)
+                                   if sp.text == finding.text]
+                    tokens = spec_tokens[0] if spec_tokens else ()
+                    present = sum(1 for tok in tokens if tok in hay)
+                    where = ("all" if present == len(tokens) else
+                             ("some" if present else "none"))
+                    classes["%s:%s" % (finding.kind, where)] += 1
                     _example(examples, "false_alarm", row, source, finding, [])
         if flagged_any:
             counters["responses_flagged"] += 1
@@ -148,7 +163,9 @@ def main(argv=None) -> int:
 
     elapsed = time.time() - started
     report = {"split": args.split, "quality": args.quality, "responses": len(rows),
+              "corpus_responses": len(responses), "corpus_sources": len(sources),
               "seconds": round(elapsed, 1), "by_task": {k: dict(v) for k, v in by_task.items()},
+              "false_alarm_classes": dict(classes.most_common()),
               "examples": {k: v[:5] for k, v in examples.items()}}
 
     total = Counter()
