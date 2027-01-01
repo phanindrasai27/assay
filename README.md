@@ -1,5 +1,7 @@
 # assay
 
+[![check](https://github.com/phanindrasai27/assay/actions/workflows/check.yml/badge.svg)](https://github.com/phanindrasai27/assay/actions/workflows/check.yml)
+
 An eval metric that ships with the evidence it measures what it claims.
 
 Every metric here comes with cases known to be right, cases known to be wrong, and cases that
