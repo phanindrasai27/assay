@@ -31,9 +31,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Iterable, Optional, Sequence
+from typing import Optional, Sequence
 
 # --------------------------------------------------------------------------------------------
 # vocabulary
@@ -178,8 +178,6 @@ def _number(text: str, m: re.Match) -> Tok:
                 break
             magnitude = MAGNITUDE[low]
         elif low in UNITS and not unit:
-            unit = UNITS[low]
-        elif low in UNITS and currency and not unit:
             unit = UNITS[low]
         else:
             break

@@ -22,6 +22,8 @@ from .support import Finding, Result
 
 NAME = "citation"
 
+LABEL = "sentence(s) attributed"
+
 DEFINITION = (
     "Every sentence in an answer that carries a number, date, quoted span, name or identifier "
     "also carries a citation marker that resolves to a source the answer was given; the score "

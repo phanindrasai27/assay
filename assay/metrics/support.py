@@ -31,6 +31,9 @@ from ..cases import Case, Source
 
 NAME = "support"
 
+#: what one unit of the score is, for the CLI and for a reader of the score line
+LABEL = "specific(s) traceable"
+
 DEFINITION = (
     "Every number, date, quoted span, name and identifier in an answer is traceable to the "
     "source its sentence cites; the score is traceable over checkable, and an answer with "

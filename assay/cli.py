@@ -70,13 +70,12 @@ def cmd_score(args) -> int:
             if result.verdict == "not_applicable":
                 print("  %-28s %-30s %s" % (case.id, "no checkable specifics", "not applicable"))
             else:
+                label = getattr(module, "LABEL", "unit(s) checked")
                 print("  %-28s %-30s %s" % (
-                    case.id, "%d of %d specific(s) traceable" % (result.supported, result.total),
+                    case.id, "%d of %d %s" % (result.supported, result.total, label),
                     result.verdict.upper() if result.verdict == "fail" else result.verdict))
             for f in result.failures:
                 print("      %-34s %-10s %s" % (_clip(f.text, 34), f.kind, f.note))
-                if args.show_supported:
-                    pass
             if args.show_supported:
                 for f in result.findings:
                     if f.supported:
