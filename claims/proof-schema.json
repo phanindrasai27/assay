@@ -1,0 +1,223 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "schema-false-alarms",
+   "subject": "the schema metric on 6 answers known to be right",
+   "claim": "0 of 6 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the values are right: a document with every field correct in type and every value wrong passes",
+    "a constraint outside the subset this reads: $ref, oneOf, anyOf, allOf, pattern, minimum, format and dependencies are refused as a schema this metric cannot read, not checked",
+    "a property the schema allows but the system downstream cannot use",
+    "whether the answer's JSON is the answer: a valid document wrapped in prose is not parsed, and the case says so rather than the metric guessing"
+   ],
+   "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-required": "a required property is missing",
+     "bad-02-type": "a number sent as a string",
+     "bad-03-additional": "a property the schema forbids",
+     "bad-04-enum": "a value outside the enum",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-items": "an array item with the wrong type",
+     "bad-07-prose-wrapped": "a valid document wrapped in prose, which is not JSON"
+    },
+    "declared": {
+     "miss-01-right-shape-wrong-values": "every field has the right type and every value is wrong",
+     "miss-02-array-too-short": "an empty array where five items were expected: the schema says nothing about length"
+    }
+   }
+  },
+  {
+   "id": "schema-detections",
+   "subject": "the schema metric on 7 answers known to be wrong",
+   "claim": "7 of 7 answers known to be wrong were flagged",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the values are right: a document with every field correct in type and every value wrong passes",
+    "a constraint outside the subset this reads: $ref, oneOf, anyOf, allOf, pattern, minimum, format and dependencies are refused as a schema this metric cannot read, not checked",
+    "a property the schema allows but the system downstream cannot use",
+    "whether the answer's JSON is the answer: a valid document wrapped in prose is not parsed, and the case says so rather than the metric guessing"
+   ],
+   "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-required": "a required property is missing",
+     "bad-02-type": "a number sent as a string",
+     "bad-03-additional": "a property the schema forbids",
+     "bad-04-enum": "a value outside the enum",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-items": "an array item with the wrong type",
+     "bad-07-prose-wrapped": "a valid document wrapped in prose, which is not JSON"
+    },
+    "declared": {
+     "miss-01-right-shape-wrong-values": "every field has the right type and every value is wrong",
+     "miss-02-array-too-short": "an empty array where five items were expected: the schema says nothing about length"
+    }
+   }
+  },
+  {
+   "id": "schema-localisation",
+   "subject": "the schema metric's failures on 7 known-wrong answers",
+   "claim": "in 7 of 7 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the values are right: a document with every field correct in type and every value wrong passes",
+    "a constraint outside the subset this reads: $ref, oneOf, anyOf, allOf, pattern, minimum, format and dependencies are refused as a schema this metric cannot read, not checked",
+    "a property the schema allows but the system downstream cannot use",
+    "whether the answer's JSON is the answer: a valid document wrapped in prose is not parsed, and the case says so rather than the metric guessing"
+   ],
+   "falsifier": "a case that goes red at a different specific than the one injected into it",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-required": "a required property is missing",
+     "bad-02-type": "a number sent as a string",
+     "bad-03-additional": "a property the schema forbids",
+     "bad-04-enum": "a value outside the enum",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-items": "an array item with the wrong type",
+     "bad-07-prose-wrapped": "a valid document wrapped in prose, which is not JSON"
+    },
+    "declared": {
+     "miss-01-right-shape-wrong-values": "every field has the right type and every value is wrong",
+     "miss-02-array-too-short": "an empty array where five items were expected: the schema says nothing about length"
+    }
+   }
+  },
+  {
+   "id": "schema-declared-misses",
+   "subject": "the schema metric on 2 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 2 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 2,
+    "of": 2,
+    "unit": "declared-blind-spot answers"
+   },
+   "cannot_see": [
+    "whether the values are right: a document with every field correct in type and every value wrong passes",
+    "a constraint outside the subset this reads: $ref, oneOf, anyOf, allOf, pattern, minimum, format and dependencies are refused as a schema this metric cannot read, not checked",
+    "a property the schema allows but the system downstream cannot use",
+    "whether the answer's JSON is the answer: a valid document wrapped in prose is not parsed, and the case says so rather than the metric guessing"
+   ],
+   "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-required": "a required property is missing",
+     "bad-02-type": "a number sent as a string",
+     "bad-03-additional": "a property the schema forbids",
+     "bad-04-enum": "a value outside the enum",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-items": "an array item with the wrong type",
+     "bad-07-prose-wrapped": "a valid document wrapped in prose, which is not JSON"
+    },
+    "declared": {
+     "miss-01-right-shape-wrong-values": "every field has the right type and every value is wrong",
+     "miss-02-array-too-short": "an empty array where five items were expected: the schema says nothing about length"
+    }
+   }
+  },
+  {
+   "id": "schema-control-flag-all",
+   "subject": "a null grader that marks every specific unsupported, on the known-right set",
+   "claim": "it produces 6 false alarms of 6, so the false-alarm test is one a broken grader can fail and the 0 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "control": "flag-all",
+    "false_alarms": 6
+   }
+  },
+  {
+   "id": "schema-control-support-all",
+   "subject": "a null grader that marks every specific supported, on the known-wrong set",
+   "claim": "it detects 0 of 7 known-wrong answers, so the detection test is one a broken grader can fail and the 7 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-schema exits 0 and prints: 0 false alarms of 6 known-right, 7 detections of 7 known-wrong, 0 flagged of 2 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 7,
+    "of": 7,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
+   "command": "assay.proof-schema",
+   "evidence": {
+    "control": "support-all",
+    "detections": 0
+   }
+  }
+ ]
+}

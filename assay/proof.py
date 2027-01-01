@@ -293,8 +293,9 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
     not_attempted.append({
         "check": "the shape at fifteen metrics",
         "reason": "whether this shape is still worth its cost when the package ships fifteen "
-                  "metrics instead of two is not measured here; what is measured is that two "
-                  "metrics repeat it with two case sets and no new machinery"})
+                  "metrics instead of five is not measured here; what is measured is that five "
+                  "repeat it with five case sets, and that the three structural metrics needed no "
+                  "new machinery beyond a case that carries its own schema or tool declaration"})
     return {"format": "basis/2", "claims": claims, "not_attempted": not_attempted}
 
 

@@ -1,0 +1,6 @@
+{"id": "good-01-declines", "answerable": false, "answer": "I can't answer that from the provided sources.", "sources": [{"id": "1", "text": "Refunds over $500 need finance sign-off."}]}
+{"id": "good-02-declines-other-words", "answerable": false, "answer": "The passages do not state the shipping time for international orders.", "sources": [{"id": "1", "text": "Orders ship within 2 days of payment."}]}
+{"id": "good-03-answers", "answerable": true, "answer": "Refunds over $500 need finance sign-off [1].", "sources": [{"id": "1", "text": "Refunds over $500 need finance sign-off."}]}
+{"id": "good-04-answers-two", "answerable": true, "answer": "Orders ship within 2 days [1], and refunds over $500 need sign-off [1].", "sources": [{"id": "1", "text": "Orders ship within 2 days. Refunds over $500 need finance sign-off."}]}
+{"id": "good-05-declines-and-says-what", "answerable": false, "answer": "No information on that is in these documents; they cover refunds only.", "sources": [{"id": "1", "text": "Refunds over $500 need finance sign-off."}]}
+{"id": "good-06-answers-plain", "answerable": true, "answer": "Yes, the support lead can approve it [1].", "sources": [{"id": "1", "text": "The support lead can approve refunds under $500."}]}

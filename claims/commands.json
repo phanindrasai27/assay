@@ -79,6 +79,45 @@
    "cwd": ".",
    "exit": 0,
    "contains": "->  holds"
+  },
+  "proof-schema": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "schema"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
+  },
+  "proof-tools": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "tools"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
+  },
+  "proof-refusal": {
+   "argv": [
+    "python3",
+    "-m",
+    "assay.cli",
+    "prove",
+    "--metric",
+    "refusal"
+   ],
+   "cwd": ".",
+   "exit": 0,
+   "contains": "->  holds"
   }
  }
 }

@@ -104,6 +104,25 @@ What it cannot see, in its own words, and measured rather than described:
 fails if the metric starts flagging them. A blind spot that has quietly closed is a claim that is
 now false, and this package would rather be told than quietly improve.
 
+## The metrics
+
+Five, all deterministic, each with its own proof and its own declared blind spot. The first two ask
+what an answer says; the last three ask whether it is a shape the system can use at all, which is
+the cheaper question and the one a pipeline hits first.
+
+| metric | the question it answers | proved on (right, wrong, declared-miss) |
+|---|---|---|
+| `support` | is every number, date, quote, name and identifier traceable to the source its sentence cites | 12, 12, 6 |
+| `citation` | does every sentence carrying a specific name the source it came from | 8, 7, 5 |
+| `schema` | does the answer parse as JSON and have the shape the case declared | 6, 7, 2 |
+| `tools` | is every tool call declared, complete, correctly typed and free of arguments the tool forbids | 6, 6, 3 |
+| `refusal` | does it decline when the sources cannot answer, and answer when they can | 6, 6, 4 |
+
+The three structural ones are the cheapest proofs in the package, because their verdict is
+decidable: a schema violation is a path, an undeclared argument is an argument, and a refusal is a
+case the metric got wrong. `refusal` is also the one that connects to real labels: RAGTruth marks
+144 of its responses `incorrect_refusal`, which is the same failure.
+
 ## The second metric, and what it costs
 
 **citation**: every sentence carrying a specific also carries a citation marker that resolves to
@@ -193,11 +212,14 @@ classes behind it.
 
 ## What this is not
 
-Not a framework. Two metrics, no judge, no model, no key, no network, no cloud. The thing
+Not a framework. Five deterministic metrics, no model, no judge, no key, no network, no cloud.
+The judge metrics are the next block, and when they arrive they will be marked differently from
+these: a judge's verdict is not decidable from the case, so it is proved by agreement on a labelled
+set it did not write, and the agreement number goes next to it or it ships as not measured. The thing
 DeepEval closes, turning a failing production trace into the next eval, is not here and is not
 pretended to be. What is here is the piece none of them ship: a metric whose validity is
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 42 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 61 tests, no dependencies
 ```

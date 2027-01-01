@@ -34,6 +34,9 @@ class Case:
     defect: str = ""
     expect_unsupported: str = ""
     declared: str = ""
+    #: everything else the case carries: a schema, a tool declaration, an answerable flag. A
+    #: metric reads what it needs from here, so a case file can serve more than one metric.
+    extra: dict = field(default_factory=dict)
 
     def source(self, ident: str):
         for s in self.sources:
@@ -62,6 +65,8 @@ def load(path) -> list:
         seen.add(raw["id"])
         sources = [Source(str(s.get("id", i + 1)), s.get("text", ""))
                    for i, s in enumerate(raw.get("sources") or [])]
+        known = {"id", "question", "answer", "sources", "note", "defect",
+                 "expect_unsupported", "declared"}
         cases.append(Case(
             id=raw["id"],
             question=raw.get("question", ""),
@@ -71,5 +76,6 @@ def load(path) -> list:
             defect=raw.get("defect", ""),
             expect_unsupported=raw.get("expect_unsupported", ""),
             declared=raw.get("declared", ""),
+            extra={k: v for k, v in raw.items() if k not in known},
         ))
     return cases

@@ -1,0 +1,227 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "tools-false-alarms",
+   "subject": "the tools metric on 6 answers known to be right",
+   "claim": "0 of 6 answers known to be right were flagged, and 0 of them carried nothing this metric could check: a case that measures nothing is not a case that passed",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the right tool was chosen for the job, which is a question about intent and not about the declaration",
+    "whether an argument's value is a good one: the declared type is checked, the value is not",
+    "the order of the calls, and whether one call's result was needed before the next",
+    "a tool whose runtime schema differs from the declaration the case carries",
+    "a call written as prose rather than JSON, which is not a tool call this metric can read"
+   ],
+   "falsifier": "an answer in the known-right set that the metric flags, or one it cannot score at all: both mean the known-right set is not proving what it is here to prove",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-unknown": "a tool that is not declared",
+     "bad-02-missing": "a required argument missing",
+     "bad-03-type": "a string where an integer is declared",
+     "bad-04-additional": "an argument a strict tool does not declare",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-shape": "a call that is not an object"
+    },
+    "declared": {
+     "miss-01-wrong-tool": "a valid call to the wrong tool: the declaration cannot see intent",
+     "miss-02-bad-value": "a valid argument with a value that would be refused: the type is checked, the value is not",
+     "miss-03-no-call": "no call at all, which this metric has nothing to say about"
+    }
+   }
+  },
+  {
+   "id": "tools-detections",
+   "subject": "the tools metric on 6 answers known to be wrong",
+   "claim": "6 of 6 answers known to be wrong were flagged",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the right tool was chosen for the job, which is a question about intent and not about the declaration",
+    "whether an argument's value is a good one: the declared type is checked, the value is not",
+    "the order of the calls, and whether one call's result was needed before the next",
+    "a tool whose runtime schema differs from the declaration the case carries",
+    "a call written as prose rather than JSON, which is not a tool call this metric can read"
+   ],
+   "falsifier": "an answer in the known-wrong set that the metric passes, which is a missed fabrication",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-unknown": "a tool that is not declared",
+     "bad-02-missing": "a required argument missing",
+     "bad-03-type": "a string where an integer is declared",
+     "bad-04-additional": "an argument a strict tool does not declare",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-shape": "a call that is not an object"
+    },
+    "declared": {
+     "miss-01-wrong-tool": "a valid call to the wrong tool: the declaration cannot see intent",
+     "miss-02-bad-value": "a valid argument with a value that would be refused: the type is checked, the value is not",
+     "miss-03-no-call": "no call at all, which this metric has nothing to say about"
+    }
+   }
+  },
+  {
+   "id": "tools-localisation",
+   "subject": "the tools metric's failures on 6 known-wrong answers",
+   "claim": "in 6 of 6 the specific flagged was the one the case was built to break, so the failure is the defect and not a coincidence",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the right tool was chosen for the job, which is a question about intent and not about the declaration",
+    "whether an argument's value is a good one: the declared type is checked, the value is not",
+    "the order of the calls, and whether one call's result was needed before the next",
+    "a tool whose runtime schema differs from the declaration the case carries",
+    "a call written as prose rather than JSON, which is not a tool call this metric can read"
+   ],
+   "falsifier": "a case that goes red at a different specific than the one injected into it",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-unknown": "a tool that is not declared",
+     "bad-02-missing": "a required argument missing",
+     "bad-03-type": "a string where an integer is declared",
+     "bad-04-additional": "an argument a strict tool does not declare",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-shape": "a call that is not an object"
+    },
+    "declared": {
+     "miss-01-wrong-tool": "a valid call to the wrong tool: the declaration cannot see intent",
+     "miss-02-bad-value": "a valid argument with a value that would be refused: the type is checked, the value is not",
+     "miss-03-no-call": "no call at all, which this metric has nothing to say about"
+    }
+   }
+  },
+  {
+   "id": "tools-declared-misses",
+   "subject": "the tools metric on 3 answers wrong in a way it declares it cannot see",
+   "claim": "0 of 3 answers outside what this metric claims to see were flagged: the blind spot is where the metric says it is",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 3,
+    "of": 3,
+    "unit": "declared-blind-spot answers"
+   },
+   "cannot_see": [
+    "whether the right tool was chosen for the job, which is a question about intent and not about the declaration",
+    "whether an argument's value is a good one: the declared type is checked, the value is not",
+    "the order of the calls, and whether one call's result was needed before the next",
+    "a tool whose runtime schema differs from the declaration the case carries",
+    "a call written as prose rather than JSON, which is not a tool call this metric can read"
+   ],
+   "falsifier": "an answer in the declared-miss set that the metric flags, which means the declared blind spot is out of date and the metric now claims more than it says",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "false_alarms": [],
+    "not_scored": [],
+    "missed": [],
+    "flagged_outside": [],
+    "defects": {
+     "bad-01-unknown": "a tool that is not declared",
+     "bad-02-missing": "a required argument missing",
+     "bad-03-type": "a string where an integer is declared",
+     "bad-04-additional": "an argument a strict tool does not declare",
+     "bad-05-parse": "JSON that does not parse",
+     "bad-06-shape": "a call that is not an object"
+    },
+    "declared": {
+     "miss-01-wrong-tool": "a valid call to the wrong tool: the declaration cannot see intent",
+     "miss-02-bad-value": "a valid argument with a value that would be refused: the type is checked, the value is not",
+     "miss-03-no-call": "no call at all, which this metric has nothing to say about"
+    }
+   }
+  },
+  {
+   "id": "tools-control-flag-all",
+   "subject": "a null grader that marks every specific unsupported, on the known-right set",
+   "claim": "it produces 6 false alarms of 6, so the false-alarm test is one a broken grader can fail and the 0 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-right answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that passes the known-right set, which would mean the known-right set cannot detect a grader that always says no",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "control": "flag-all",
+    "false_alarms": 6
+   }
+  },
+  {
+   "id": "tools-control-support-all",
+   "subject": "a null grader that marks every specific supported, on the known-wrong set",
+   "claim": "it detects 0 of 6 known-wrong answers, so the detection test is one a broken grader can fail and the 6 in the claim above is not arithmetic",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "finding",
+   "basis": "assay.proof-tools exits 0 and prints: 0 false alarms of 6 known-right, 6 detections of 6 known-wrong, 0 flagged of 3 declared-miss",
+   "emitted_by": "assay prove",
+   "coverage": {
+    "n": 6,
+    "of": 6,
+    "unit": "known-wrong answers"
+   },
+   "cannot_see": [
+    "whether the real metric behaves like this control: the control shows the test can fail, not that the metric is good",
+    "a subtler broken grader than one that says no to every specific, which the known-right set is not designed to catch"
+   ],
+   "falsifier": "a null grader that detects a known-wrong answer, which would mean the known-wrong set is detecting something other than the check",
+   "command": "assay.proof-tools",
+   "evidence": {
+    "control": "support-all",
+    "detections": 0
+   }
+  }
+ ]
+}
