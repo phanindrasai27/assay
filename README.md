@@ -172,6 +172,24 @@ its reason. The prediction, which is only a prediction: the code cost stays flat
 sets are the real cost, so a metric whose cases cannot be written cheaply is a metric that should
 not ship. A test with no good cases to test it against is a test of nothing.
 
+## Reaching it from the family
+
+`basis read claims/basis.json` reads the package set, and `basis.commands.Registry` resolves and
+runs every command id a claim names: 11 of 11, from a checkout of this repository beside the others.
+The family's MCP server reaches it with no change on either side:
+
+```json
+list_declarations {"repo": ".../assay"}     -> 12 command ids, 46 claims
+run_command_id   {"command_id": "assay.check", "family_root": "..."}
+                                            -> exit 0, and the eight-metric table above
+read_claim_set   {"claim_sets": [".../assay/claims/basis.json"]}
+                                            -> 46 claims, 45 supported, 1 unproven, incomplete
+```
+
+`basis family` runs the eleven repositories named in `basis/docs/family.json`. assay is not in that
+list, because adding it means editing basis, and this repository does not edit the family's
+contract. That one line is the only step between here and `basis family` running it.
+
 ## Adding a metric
 
 1. A module in `assay/metrics/` with `DEFINITION`, `CANNOT_SEE`, `PROOF`, and
