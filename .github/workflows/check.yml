@@ -22,11 +22,16 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: install assay and the family's reader
+      - name: install assay, and the family's reader beside it
+        # The command ids declare their own setup: `pip install -e ../basis`, which is the family's
+        # layout, every repository cloned side by side. A reader installed from a URL instead
+        # would let the ids resolve on a machine the declared setup does not describe, and the
+        # declaration is the thing being checked.
         run: |
           python -m pip install --upgrade pip
+          git clone --depth 1 https://github.com/phanindrasai27/basis ../basis
           pip install -e .
-          pip install 'git+https://github.com/phanindrasai27/basis'
+          pip install -e ../basis
 
       - name: every metric the package ships is proved
         run: assay check

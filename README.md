@@ -35,10 +35,14 @@ The command ids resolve only from a checkout, because that is where the commands
 For work on this repository:
 
 ```sh
+git clone https://github.com/phanindrasai27/basis
 git clone https://github.com/phanindrasai27/assay && cd assay
-python3 -m pip install -e .
-python3 -m pip install 'git+https://github.com/phanindrasai27/basis'
+python3 -m pip install -e . && python3 -m pip install -e ../basis
 ```
+
+The two checkouts sit side by side because the command ids declare their own setup as
+`pip install -e ../basis`: a family repository expects its siblings, and the declaration is what
+the ids are checked against.
 
 ```sh
 assay score --cases examples/rag/cases.jsonl     # what the metric says about an answer
