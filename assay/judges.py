@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -59,11 +60,13 @@ class ModelJudge:
 
     name = "model"
 
-    def __init__(self, base_url: str, model: str, key: str, timeout: int = 60):
+    def __init__(self, base_url: str, model: str, key: str, timeout: int = 60,
+                 retries: int = 6):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.key = key
         self.timeout = timeout
+        self.retries = retries
 
     @classmethod
     def from_env(cls):
@@ -81,6 +84,11 @@ class ModelJudge:
         body = json.dumps({
             "model": self.model,
             "temperature": 0,
+            # a reasoning model spends most of its latency thinking about a task this small; the
+            # knob is here because the judge's speed is the run's speed, and unset means the
+            # endpoint's default
+            **({"reasoning_effort": os.environ["ASSAY_JUDGE_REASONING"]}
+               if os.environ.get("ASSAY_JUDGE_REASONING") else {}),
             "messages": [{"role": "user", "content": PROMPT % {
                 "question": question or "(none)",
                 "sources": "\n\n".join(sources),
@@ -89,12 +97,33 @@ class ModelJudge:
         request = urllib.request.Request(
             self.base_url + "/chat/completions", data=body,
             headers={"Content-Type": "application/json",
-                     "Authorization": "Bearer " + self.key})
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise NotConfigured("the judge endpoint failed: %s" % exc) from exc
+                     "Authorization": "Bearer " + self.key,
+                     # some endpoints' edges refuse urllib's default agent with a 403 and answer
+                     # the same request from a named one; a judge that cannot say who it is gets
+                     # a wall instead of a verdict
+                     "User-Agent": "assay-judge/0.1 (+https://github.com/phanindrasai27/assay)"})
+        payload = None
+        for attempt in range(self.retries + 1):
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                # 429 is a rate limit, not a refusal: a free tier answers with it long before it
+                # answers with "no", and a run that gave up on the first one would report the
+                # provider's quota as the judge's verdict. Retry after the wait it names.
+                if exc.code in (429, 500, 502, 503, 504) and attempt < self.retries:
+                    wait = exc.headers.get("retry-after") if exc.headers else None
+                    time.sleep(float(wait) if wait and wait.replace(".", "").isdigit()
+                               else min(2 ** attempt, 30))
+                    continue
+                raise NotConfigured("the judge endpoint refused: HTTP %s %s"
+                                    % (exc.code, exc.reason)) from exc
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                if attempt < self.retries:
+                    time.sleep(min(2 ** attempt, 30))
+                    continue
+                raise NotConfigured("the judge endpoint failed: %s" % exc) from exc
         text = payload["choices"][0]["message"]["content"]
         found = re.search(r"VERDICT:\s*(yes|no)", text, re.I)
         if not found:
