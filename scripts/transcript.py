@@ -51,8 +51,10 @@ def _wheel_layout(tmp: Path) -> Path:
     package = tmp / "assay"
     shutil.copytree(Path(assay.__file__).parent, package,
                     ignore=shutil.ignore_patterns("__pycache__", "data"))
+    (package / "data").mkdir()
     for name in DATA_DIRS:
-        shutil.copytree(ROOT / name, package / "data" / name)
+        # linked rather than copied: the build hook copies the bytes, and this needs the shape
+        (package / "data" / name).symlink_to(ROOT / name)
     return tmp
 
 

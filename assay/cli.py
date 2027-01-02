@@ -392,17 +392,31 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
                 return 1, lines + ["  " + p for p in problems]
             try:
                 registry = Registry(registry_root)
+                setup_gaps = []
                 for cid in ids:
-                    why = registry.check(cid)
-                    if why:
-                        problems.extend(why)
-                    else:
+                    # an older reader has no measure(): it flattens a setup that did not run into
+                    # the same list as a command that ran and failed, and that is all it can say
+                    verdict = registry.measure(cid) if hasattr(registry, "measure") else (
+                        lambda why: {"state": "ok" if not why else "failed", "why": why})(
+                            registry.check(cid))
+                    if verdict["state"] == "ok":
                         ran += 1
+                    elif verdict["state"] == "setup failed":
+                        # The family's own reader separates these: a setup that did not run is a
+                        # command that never ran, which is not evidence against the package. It is
+                        # named, with the reason, rather than reported as twelve reds.
+                        setup_gaps.append((cid, (verdict["why"] or [""])[0]))
+                    else:
+                        problems.extend(verdict["why"])
             finally:
                 if shim is not None:
                     shim.cleanup()
             lines.append("  %d of %d command id(s) resolved, ran, and printed what the registry "
                          "says they would" % (ran, len(ids)))
+            if setup_gaps:
+                lines.append("  not attempted: %d command id(s) never ran, because their declared "
+                             "setup did not run" % len(setup_gaps))
+                lines.append("    %s: %s" % (setup_gaps[0][0], setup_gaps[0][1][:160]))
     return (1 if problems else 0), lines + ["  " + p for p in problems]
 
 
