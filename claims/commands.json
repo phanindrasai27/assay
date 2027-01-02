@@ -14,7 +14,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "tests": {
    "argv": [
@@ -42,7 +50,15 @@
    "cwd": ".",
    "exit": 0,
    "contains": "every metric the package ships is proved",
-   "why": "a claim names this id, and the checker runs every id a claim names; without --no-run-ids the run would call itself until the timeout. The build still runs the full check, and `assay check` with the ids is what CI's step is."
+   "why": "a claim names this id, and the checker runs every id a claim names; without --no-run-ids the run would call itself until the timeout. The build still runs the full check, and `assay check` with the ids is what CI's step is.",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "score-example": {
    "argv": [
@@ -55,7 +71,15 @@
    ],
    "cwd": ".",
    "exit": 1,
-   "contains": "not in 1"
+   "contains": "not in 1",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "check-unproved": {
    "argv": [
@@ -80,7 +104,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-schema": {
    "argv": [
@@ -93,7 +125,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-tools": {
    "argv": [
@@ -106,7 +146,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-refusal": {
    "argv": [
@@ -119,7 +167,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-overlap": {
    "argv": [
@@ -132,7 +188,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-numeric": {
    "argv": [
@@ -145,7 +209,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "->  holds"
+   "contains": "->  holds",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   },
   "proof-faithfulness-judge": {
    "argv": [
@@ -158,7 +230,15 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "labelled set"
+   "contains": "labelled set",
+   "setup": [
+    "python3",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "../basis"
+   ]
   }
  }
 }
