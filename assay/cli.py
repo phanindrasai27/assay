@@ -355,6 +355,14 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
         payload = proof_mod.package(root, metrics)
         ids = sorted({c["command"] for c in payload["claims"]})
         where = shutil.which(PYTHON) or PYTHON
+        if not ((root / "tests").is_dir() and (root / "examples").is_dir()):
+            # The ids run this repository's tests and examples, so they are a checkout's step.
+            # In an installed package there is nothing for them to run, and reporting twelve
+            # failures of a file that was never shipped would blame the package for its shape.
+            lines.append("  not attempted: %d command id(s) were not resolved: the ids run this "
+                         "repository's tests and examples, and this is an installed package, not a "
+                         "checkout" % len(ids))
+            return (1 if problems else 0), lines + ["  " + p for p in problems]
         reader = True
         try:
             from basis.commands import Registry

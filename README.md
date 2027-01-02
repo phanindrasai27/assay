@@ -21,16 +21,18 @@ That is the whole thing. The cases, the claim sets, the examples and the labelle
 the package, so the proofs run from any directory with no clone: `assay check` prints the eight
 metrics and their numbers, and exits 0.
 
-Two lines at the end read differently without the family's reader, which is a second install:
+Two lines at the end are named gaps in an installed package, and they say so rather than failing:
+the command ids run this repository's tests and examples, which a wheel does not carry, and the
+claim set is reported as not read rather than read by a second implementation of the family's
+format. Every metric's own proof runs. To have the claim set read by the family's own reader,
+install that too:
 
 ```sh
 python3 -m pip install 'git+https://github.com/phanindrasai27/basis'
 ```
 
-Without it, the command ids are a named gap ("not attempted: 12 command id(s) were not resolved")
-and the claim set is reported as not read rather than read by a second implementation of the
-family's format. Every metric's own proof runs without it. For work on this repository, install it
-from a checkout instead:
+The command ids resolve only from a checkout, because that is where the commands they name live.
+For work on this repository:
 
 ```sh
 git clone https://github.com/phanindrasai27/assay && cd assay
