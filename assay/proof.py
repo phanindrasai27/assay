@@ -38,6 +38,25 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(__file__).resolve().parent / "data"
 
 
+def tally_line(tally: dict, total: int) -> str:
+    """The count, with its denominator, on a line a claim can name.
+
+    A record can only cite a line that carries the denominator, and the checker printed a line per
+    metric and no count anywhere, so three of this package's claims could not name a printed line
+    for what they say. The denominator is the same `len(metrics)` that decides the exit code, so
+    printing it costs nothing and removes the reason the claims were unsayable.
+    """
+    noun = "metric" if total == 1 else "metrics"
+    if tally.get("proved", 0) == total:
+        return "%d of %d %s proved" % (total, total, noun)
+    parts = []
+    for state, words in (("proved", "proved"), ("not measured", "named not measured"),
+                         ("RED", "red"), ("REFUSED", "refused")):
+        if tally.get(state):
+            parts.append("%d %s" % (tally[state], words))
+    return "%d of %d %s proved: %s" % (tally.get("proved", 0), total, noun, ", ".join(parts))
+
+
 def default_root() -> Path:
     """The checkout if there is one, the package's own data if there is not."""
     return ROOT if (ROOT / "cases").is_dir() else DATA
@@ -326,16 +345,27 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
     metrics = metrics if metrics is not None else metrics_mod.discover()
     claims = []
     not_attempted = []
+    tally = {"proved": 0, "not measured": 0, "RED": 0, "REFUSED": 0}
     for name, module in sorted(metrics.items()):
         try:
-            claims.extend(run(name, root, module).claims)
+            one = run(name, root, module)
+            claims.extend(one.claims)
+            bad = [c for c in one.claims if c["verdict"] == "refuted"]
+            unproven = [c for c in one.claims if c["verdict"] == "unproven"]
+            if getattr(module, "KIND", "deterministic") == "judge":
+                status = "RED" if bad else ("not measured" if unproven else "proved")
+            else:
+                status = "RED" if bad else ("proved" if not unproven else "not measured")
+            tally[status] = tally.get(status, 0) + 1
         except metrics_mod.NoProof:
+            tally["REFUSED"] += 1
             if strict:
                 raise
             # a metric with no proof is already a named refusal in the checker; the package set
             # is not the place to raise it a second time as a traceback
             continue
     shipped = len(metrics)
+    count_line = tally_line(tally, shipped)
     claims.append(_claim(
         "package-every-metric-proved",
         "the %d metrics this package ships" % shipped,
@@ -347,8 +377,10 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
          "one, and a weak case set is a weak proof that still runs"],
         "a metric module the checker does not find, or one whose proof does not run",
         "assay.tests",
-        "assay.tests exits 0 and runs the case that adds a metric with no proof and asserts "
-        "the checker refuses it",
+        "assay.check prints the count with its denominator, '%s', where the denominator is the "
+        "metrics the discovery loop found rather than a number written here; assay.tests exits 0 "
+        "and runs the case that adds a metric with no proof and asserts the checker refuses it"
+        % count_line,
         {"shipped": sorted(metrics)}))
     claims.append(_claim(
         "check-refuses-a-metric-with-no-proof",
@@ -391,9 +423,10 @@ def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
          "which tree it ran in: an exit code says nothing about the commit under review"],
         "an exit code of 0 from a package with an unproved deterministic metric",
         "assay.check",
-        "assay.check exits 0 and prints 'exit 0: every metric the package ships is proved, or "
-        "named as not measured' below a line per metric; assay.check-unproved shows the other "
-        "exit, where one unproved metric makes the same command exit 1",
+        "assay.check exits 0 and prints its count line '%s' above 'exit 0: every metric the "
+        "package ships is proved, or named as not measured'; assay.check-unproved shows the other "
+        "exit, where one unproved metric makes the same command exit 1 and its count line reads "
+        "N of M with the refused metric named" % count_line,
         {"shipped": sorted(metrics), "red_path": "assay.check-unproved"}))
     not_attempted.append({
         "check": "the judge's stability across runs",

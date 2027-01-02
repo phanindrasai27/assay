@@ -291,11 +291,13 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
         metrics = metrics_mod.discover("assay_scanned", root / "assay" / "metrics")
     if not metrics:
         return 1, ["no metrics: the package ships nothing to check"]
+    tally = {"proved": 0, "not measured": 0, "RED": 0, "REFUSED": 0}
     for name, module in sorted(metrics.items()):
         try:
             proof = metrics_mod.proof_of(name, module)
         except metrics_mod.NoProof as exc:
             problems.append(str(exc))
+            tally["REFUSED"] += 1
             lines.append("  %-12s REFUSED  no proof" % name)
             continue
         missing = []
@@ -309,6 +311,7 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
                                % (key, proof[key]))
         if missing:
             problems.extend("%s: %s" % (name, m) for m in missing)
+            tally["REFUSED"] += 1
             lines.append("  %-12s REFUSED  %d problem(s) with its case files" % (name, len(missing)))
             continue
         p = proof_mod.run(name, root, module)
@@ -346,9 +349,11 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
                       % (len(p.claims), p.numbers["known_right"], p.numbers["known_wrong"],
                          p.numbers["declared_miss"]))
             status = "RED" if (bad or stale) else ("proved" if not unproven else "not measured")
+        tally[status] = tally.get(status, 0) + 1
         lines.append("  %-20s %-13s %s%s" % (
             name, status, detail,
             "" if not (bad or stale) else "  <-- " + "; ".join(stale + [c["id"] for c in bad])))
+    lines.append("  " + proof_mod.tally_line(tally, len(metrics)))
 
     ran = 0
     if run_ids and not problems:

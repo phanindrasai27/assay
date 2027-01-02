@@ -1653,7 +1653,7 @@
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.tests exits 0 and runs the case that adds a metric with no proof and asserts the checker refuses it",
+   "basis": "assay.check prints the count with its denominator, '7 of 8 metrics proved: 7 proved, 1 named not measured', where the denominator is the metrics the discovery loop found rather than a number written here; assay.tests exits 0 and runs the case that adds a metric with no proof and asserts the checker refuses it",
    "emitted_by": "assay prove",
    "coverage": {
     "n": 8,
@@ -1732,7 +1732,7 @@
    "verdict": "supported",
    "kind": "measured",
    "mode": "gate",
-   "basis": "assay.check exits 0 and prints 'exit 0: every metric the package ships is proved, or named as not measured' below a line per metric; assay.check-unproved shows the other exit, where one unproved metric makes the same command exit 1",
+   "basis": "assay.check exits 0 and prints its count line '7 of 8 metrics proved: 7 proved, 1 named not measured' above 'exit 0: every metric the package ships is proved, or named as not measured'; assay.check-unproved shows the other exit, where one unproved metric makes the same command exit 1 and its count line reads N of M with the refused metric named",
    "emitted_by": "assay prove",
    "coverage": {
     "n": 8,

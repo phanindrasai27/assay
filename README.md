@@ -112,6 +112,7 @@ $ assay check
   schema               proved        6 claims, 6 known-right, 7 known-wrong, 2 declared-miss
   support              proved        6 claims, 12 known-right, 12 known-wrong, 6 declared-miss
   tools                proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  7 of 8 metrics proved: 7 proved, 1 named not measured
   not attempted: 12 command id(s) were not resolved: the ids run this repository's tests and examples, and this is an installed package, not a checkout
 
   claim set  claims/basis.json  ->  not read (no family reader)
@@ -139,6 +140,7 @@ $ assay check
   schema               proved        6 claims, 6 known-right, 7 known-wrong, 2 declared-miss
   support              proved        6 claims, 12 known-right, 12 known-wrong, 6 declared-miss
   tools                proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  7 of 8 metrics proved: 7 proved, 1 named not measured
   12 of 12 command id(s) resolved, ran, and printed what the registry says they would
 
   claim set  claims/basis.json  ->  incomplete
@@ -403,5 +405,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 93 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 95 tests, no dependencies
 ```

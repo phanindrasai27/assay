@@ -86,6 +86,26 @@ class CheckTest(unittest.TestCase):
         self.assertIn("the package is not proved", out.getvalue())
         self.assertIn("vibes", out.getvalue())
 
+    def test_the_count_line_carries_its_denominator(self):
+        # A record can only name a line that carries the denominator, and the checker used to
+        # print a line per metric and no count anywhere, which is why three claims could not be
+        # stated. The denominator is the same len(metrics) that decides the exit code.
+        from assay import metrics as metrics_mod
+        code, lines = check(ROOT, run_ids=False)
+        counted = [line.strip() for line in lines if "metrics proved" in line]
+        self.assertEqual(len(counted), 1, "\n".join(lines))
+        self.assertIn("of %d metrics proved" % len(metrics_mod.discover()), counted[0])
+
+    def test_the_claim_set_cites_the_count_line(self):
+        # the family's rule, applied here: the claim says what a printed line says, and the line
+        # carries the denominator, so a reader can run the command and compare.
+        code, lines = check(ROOT, run_ids=False)
+        counted = [line.strip() for line in lines if "metrics proved" in line][0]
+        claims = json.loads((ROOT / "claims" / "basis.json").read_text(
+            encoding="utf-8"))["claims"]
+        citing = [c["id"] for c in claims if counted in c["basis"]]
+        self.assertTrue(citing, "no claim in the package set cites %r" % counted)
+
     def test_a_missing_reader_is_a_named_gap_not_a_red(self):
         # The command ids run `python3`, which is not always the interpreter running the check.
         # When the reader is missing there, the ids are a named gap with the install line rather
