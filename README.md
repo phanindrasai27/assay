@@ -10,6 +10,17 @@ the metric against those cases and reports whether it still measures what it say
 fails when a metric in the package has no such proof, so the rule is structural rather than a
 convention someone promised to keep.
 
+From a checkout:
+
+```sh
+python3 -m pip install -e .
+python3 -m pip install 'git+https://github.com/phanindrasai27/basis'
+```
+
+The second line is the family's reader. `assay score` and every metric's own proof run without
+it; `assay prove` reads the claim set it writes, and `assay check` resolves command ids, so both
+need it, and both say so in one line naming the install if it is missing.
+
 ```sh
 assay score --cases examples/rag/cases.jsonl     # what the metric says about an answer
 assay prove --metric support                     # what the metric's own assay showed
@@ -64,18 +75,26 @@ proof, compares the result with the claim set committed beside it, and resolves 
 a claim names in `claims/commands.json`, which means the commands are run and their exit codes
 compared with what the registry says.
 
+<!-- check-transcript:start -->
 ```
 $ assay check
 
-  citation     proved    6 claims, 8 known-right, 7 known-wrong, 5 declared-miss
-  support      proved    6 claims, 12 known-right, 12 known-wrong, 6 declared-miss
-  5 of 5 command id(s) resolved, ran, and printed what the registry says they would
+  citation             proved        6 claims, 8 known-right, 7 known-wrong, 5 declared-miss
+  faithfulness_judge   not measured  300 labelled, NOT MEASURED (no judge)
+  numeric              proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  overlap              proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  refusal              proved        6 claims, 6 known-right, 5 known-wrong, 5 declared-miss
+  schema               proved        6 claims, 6 known-right, 7 known-wrong, 2 declared-miss
+  support              proved        6 claims, 12 known-right, 12 known-wrong, 6 declared-miss
+  tools                proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  12 of 12 command id(s) resolved, ran, and printed what the registry says they would
 
   claim set  claims/basis.json  ->  incomplete
-  not attempted: judge agreement
+  not attempted: the judge's stability across runs
   not attempted: the shape at fifteen metrics
   exit 0: every metric the package ships is proved, or named as not measured
 ```
+<!-- check-transcript:end -->
 
 `incomplete` is the family's word for "nothing here is false, and something here was not run".
 Exit 3 is not red, and treating it as red is how a gap gets deleted instead of named. See
@@ -117,7 +136,7 @@ label.
 | `citation` | does every sentence carrying a specific name the source it came from | 8, 7, 5 |
 | `schema` | does the answer parse as JSON and have the shape the case declared | 6, 7, 2 |
 | `tools` | is every tool call declared, complete, correctly typed and free of arguments the tool forbids | 6, 6, 3 |
-| `refusal` | does it decline when the sources cannot answer, and answer when they can | 6, 6, 4 |
+| `refusal` | does it decline when the sources cannot answer, and answer when they can | 6, 5, 5 |
 | `overlap` | how much of the answer's wording is in the retrieved context at all | 6, 6, 3 |
 | `numeric` | does a figure that names the same thing twice keep the same value | 6, 6, 3 |
 
@@ -175,7 +194,7 @@ not ship. A test with no good cases to test it against is a test of nothing.
 ## Reaching it from the family
 
 `basis read claims/basis.json` reads the package set, and `basis.commands.Registry` resolves and
-runs every command id a claim names: 11 of 11, from a checkout of this repository beside the others.
+runs every command id a claim names: 12 of 12, from a checkout of this repository beside the others.
 The family's MCP server reaches it with no change on either side:
 
 ```json
@@ -330,5 +349,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 85 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 88 tests, no dependencies
 ```

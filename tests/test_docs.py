@@ -12,6 +12,8 @@ quoted at all, which is why there is nothing below to check for it.
 """
 import json
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -137,3 +139,78 @@ class DocsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TranscriptTest(unittest.TestCase):
+    """The README's `assay check` transcript, against a run of the tree it describes.
+
+    It had drifted three ways at once and nothing went red: the id count said 5 of 5 where the
+    registry declares twelve, the metric list was from an older package, and a not-attempted
+    reason had been reworded. A transcript nobody regenerates is a claim about the code that
+    nothing keeps true, and this repository's whole argument is that a claim should be checkable.
+    """
+
+    START = "<!-- check-transcript:start -->"
+    END = "<!-- check-transcript:end -->"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        start = cls.readme.index(cls.START) + len(cls.START)
+        cls.block = cls.readme[start:cls.readme.index(cls.END)]
+        done = subprocess.run([sys.executable, "-m", "assay.cli", "check", "--no-run-ids"],
+                              cwd=str(ROOT), capture_output=True, text=True)
+        cls.live = done.stdout
+        cls.declared = json.loads((ROOT / "claims" / "commands.json").read_text(
+            encoding="utf-8"))["commands"]
+
+    @staticmethod
+    def kept(text):
+        """The lines a run and the transcript have to agree on, in order.
+
+        The transcript is made by a run that also resolves the ids, and the guard's run does not,
+        so that one line is compared against the registry instead of against a second run: the
+        checker running itself is how the ids line came to be true and how it would hang.
+        """
+        out = []
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("<!--") or stripped in ("```", "$ assay check",
+                                                                         "assay check"):
+                continue
+            if "command id(s) resolved" in line:
+                continue
+            out.append(line.rstrip())
+        return out
+
+    def test_the_transcript_is_a_run_of_this_tree(self):
+        self.assertEqual(
+            self.kept(self.block), self.kept(self.live),
+            "the README's assay check transcript is not what this tree prints: regenerate it "
+            "with python3 scripts/transcript.py --write")
+
+    def test_the_transcript_states_the_declared_id_count(self):
+        found = re.search(r"(\d+) of (\d+) command id\(s\)", self.block)
+        self.assertIsNotNone(found, "the transcript has no command-id line")
+        counted = (int(found.group(1)), int(found.group(2)))
+        self.assertEqual(counted, (len(self.declared), len(self.declared)),
+                         "the transcript's id count is not the registry's: regenerate it with "
+                         "python3 scripts/transcript.py --write")
+
+    def test_the_metrics_table_is_the_run(self):
+        rows = {}
+        for line in self.readme.splitlines():
+            found = re.match(r"\| `([a-z_]+)` \|[^|]*\| (\d+), (\d+), (\d+) \|", line)
+            if found:
+                rows[found.group(1)] = tuple(int(found.group(i)) for i in (2, 3, 4))
+        live = {}
+        for line in self.live.splitlines():
+            found = re.match(r"\s+([a-z_]+)\s+(?:proved|not measured|RED)\s+(\d+) claims, "
+                             r"(\d+) known-right, (\d+) known-wrong, (\d+) declared-miss", line)
+            if found:
+                live[found.group(1)] = tuple(int(found.group(i)) for i in (3, 4, 5))
+        self.assertEqual(sorted(rows), sorted(live),
+                         "the table and the package do not name the same metrics")
+        self.assertEqual(rows, live,
+                         "the table's (right, wrong, declared-miss) counts are not what the "
+                         "proofs run to; the table is prose about numbers a run produces")

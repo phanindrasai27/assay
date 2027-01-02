@@ -21,6 +21,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import cases as cases_mod
@@ -117,6 +118,14 @@ def _clip(text: str, n: int) -> str:
 # prove
 
 
+def _display(path) -> str:
+    """A written claim set, named the way the reader named the directory they are standing in."""
+    try:
+        return str(Path(path).resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _show_proof(name, p, path, summary, quiet=False) -> int:
     n = p.numbers
     if not quiet and n.get("agreement") is not None:
@@ -126,7 +135,7 @@ def _show_proof(name, p, path, summary, quiet=False) -> int:
         print("  bar fixed first %.0f%% agreement, kappa %.2f" % (
             n["bar"]["agreement"], n["bar"]["kappa"]))
         print("  control         a judge that always says yes scores kappa %.3f" % n["constant_kappa"])
-        print("\n  claim set  %s" % path)
+        print("\n  claim set  %s" % _display(path))
         print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
               % (summary["claims"], summary["measured"], summary["counts"]["supported"],
                  summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
@@ -143,7 +152,7 @@ def _show_proof(name, p, path, summary, quiet=False) -> int:
         print("  agreement       NOT MEASURED: no judge is configured on this machine")
         print("  to measure it   set ASSAY_JUDGE_BASE_URL, ASSAY_JUDGE_MODEL and "
               "ASSAY_JUDGE_KEY_FILE, then run this again")
-        print("\n  claim set  %s" % path)
+        print("\n  claim set  %s" % _display(path))
         print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
               % (summary["claims"], summary["measured"], summary["counts"]["supported"],
                  summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
@@ -166,7 +175,7 @@ def _show_proof(name, p, path, summary, quiet=False) -> int:
               % (n["control_false_alarms"], n["known_right"]))
         print("  control: support every specific  %d of %d detections on known-wrong"
               % (n["control_detections"], n["known_wrong"]))
-        print("\n  claim set  %s" % path)
+        print("\n  claim set  %s" % _display(path))
         print("  %d claims, %d measured here, %d supported, %d refuted, %d unproven  ->  %s"
               % (summary["claims"], summary["measured"], summary["counts"]["supported"],
                  summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
@@ -218,7 +227,7 @@ def cmd_prove(args) -> int:
                      summary["counts"]["refuted"], summary["counts"]["unproven"], summary["state"]))
             for n in payload.get("not_attempted", []):
                 print("  not attempted: %s - %s" % (n["check"], n["reason"]))
-            print("  claim set  %s" % path)
+            print("  claim set  %s" % _display(path))
             print("  exit %d: %s" % (summary["exit"], {
                 0: "every claim holds", 1: "a claim is refuted",
                 3: "incomplete, not false: the gaps above are named"}.get(summary["exit"], "")))
@@ -229,6 +238,38 @@ def cmd_prove(args) -> int:
 
 # ---------------------------------------------------------------------------------------------
 # check
+
+
+def family_root_for(root: Path):
+    """The directory the command registry is resolved against, and a temporary link if one was made.
+
+    The registry resolves `<family_root>/<tool>/claims/commands.json`, so a checkout whose
+    directory is not named after the tool resolves nothing, and the checker used to print twelve
+    lines saying the package carries no registry and end "the package is not proved": it blamed
+    the package for the name of the directory it was cloned into. When the checkout's own name is
+    not the tool's, the runner gets a one-entry family root that points at it instead, and a
+    stranger who unzipped into `assay-main` runs the same command as everybody else.
+    """
+    root = Path(root)
+    tool = "assay"
+    try:
+        doc = json.loads((root / "claims" / "commands.json").read_text(encoding="utf-8"))
+        tool = doc.get("tool") or tool
+    except (OSError, ValueError):
+        pass
+    if (root.parent / tool / "claims" / "commands.json").is_file():
+        return root.parent, None
+    shim = tempfile.TemporaryDirectory(prefix="assay-family-")
+    try:
+        (Path(shim.name) / tool).symlink_to(root.resolve())
+    except OSError as exc:
+        shim.cleanup()
+        raise RuntimeError(
+            "the command registry resolves %s and this checkout is at %s, whose directory is not "
+            "named %r. A temporary link that would have fixed it could not be made (%s), so run "
+            "this from a directory named %r."
+            % (root.parent / tool / "claims" / "commands.json", root, tool, exc, tool))
+    return Path(shim.name), shim
 
 
 def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
@@ -328,15 +369,24 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
                     "%s -m pip install 'git+https://github.com/phanindrasai27/basis'"
                     % (PYTHON, where, where))
                 return 1, lines + ["  " + p for p in problems]
-            registry = Registry(root.parent)
-            payload = proof_mod.package(root, metrics)
-            ids = sorted({c["command"] for c in payload["claims"]})
-            for cid in ids:
-                why = registry.check(cid)
-                if why:
-                    problems.extend(why)
-                else:
-                    ran += 1
+            try:
+                registry_root, shim = family_root_for(root)
+            except RuntimeError as exc:
+                problems.append(str(exc))
+                return 1, lines + ["  " + p for p in problems]
+            try:
+                registry = Registry(registry_root)
+                payload = proof_mod.package(root, metrics)
+                ids = sorted({c["command"] for c in payload["claims"]})
+                for cid in ids:
+                    why = registry.check(cid)
+                    if why:
+                        problems.extend(why)
+                    else:
+                        ran += 1
+            finally:
+                if shim is not None:
+                    shim.cleanup()
             lines.append("  %d of %d command id(s) resolved, ran, and printed what the registry "
                          "says they would" % (ran, len(ids)))
     return (1 if problems else 0), lines + ["  " + p for p in problems]
