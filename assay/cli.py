@@ -371,8 +371,9 @@ def check(root: Path = None, run_ids: bool = False) -> tuple:
             # Not a failure of the package: every metric above is still proved. The ids are the
             # family's step, and a reader without its reader cannot take it. A named gap, not a
             # red, so a plain `pip install` of this package can run the proofs it ships.
-            lines.append("  not attempted: %d command id(s) were not resolved, because the "
-                         "family's reader is not installed for %s" % (len(ids), where))
+            lines.append("  not attempted: %d command id(s) were not resolved: the ids run "
+                         "`%s` (%s), where the family's reader is not installed"
+                         % (len(ids), PYTHON, where))
             lines.append("    one line installs it: %s -m pip install "
                          "'git+https://github.com/phanindrasai27/basis'" % where)
         else:
