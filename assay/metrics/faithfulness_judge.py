@@ -22,9 +22,10 @@ KIND = "judge"
 LABEL = "case(s) the judge accepted"
 
 DEFINITION = (
-    "A judge is given the question, the sources and the answer, and says whether every factual "
-    "claim in the answer is supported by the sources. The metric's verdict is the judge's verdict; "
-    "it is proved by how often that verdict is the one a human wrote, not by construction."
+    "A judge is given the question, the sources and the answer, grades each factual claim in the "
+    "answer against a fixed rubric, and says whether every claim is supported. The metric's "
+    "verdict is the judge's verdict; it is proved by how often that verdict is the one a human "
+    "wrote, not by construction."
 )
 
 PROOF = {
@@ -36,6 +37,23 @@ PROOF = {
     "labelled": "external/labelled/ragtruth-300.jsonl",
     #: fixed before any run: below this, the metric is refuted rather than reported
     "agreement_bar": {"agreement": 0.85, "kappa": 0.6},
+    #: what the judge is asked, and the one change made to it before any measurement was taken
+    "judge_task": {
+        "changed": "a verdict on the whole answer -> each claim graded against a fixed rubric",
+        "why": "an earlier eval of a judge of this shape, on 107 downvoted answers, compared Groq "
+               "and FreeAI: the verdict-asking judge rejected 73% and 87.5% of the answers two "
+               "readers agreed were correct. Its own reading was that the strictness came from "
+               "the task rather than the model, and that a judge asked to compare against a "
+               "rubric would be less prone to it. A verdict on a whole answer is one gate: a "
+               "single loose sentence condemns a sound answer, and the judge has no way to say "
+               "the rest was fine. Grading claim by claim gives every claim its own line, so the "
+               "verdict turns on whether any claim is unsupported rather than on how the answer "
+               "reads as a whole. Expectation: the false-alarm rate falls and agreement rises. "
+               "If it does not, the bar refutes this judge and that is the result.",
+        "bar_unchanged": "0.85 agreement and kappa 0.6, fixed before this change and before any run",
+        "evidence": "the earlier eval's numbers are cited above; this repository does not hold "
+                    "that corpus, and the claim here is about the task, not about that eval",
+    },
 }
 
 CANNOT_SEE = [
@@ -49,6 +67,8 @@ CANNOT_SEE = [
     "second judge would have to disagree with it about",
     "anything about cost or latency, which is why a judge metric sits behind the deterministic "
     "ones rather than in front of them",
+    "whether this rubric is the right generosity: it is fixed before the run, and the labels "
+    "decide whether it was too strict or too loose",
 ]
 
 

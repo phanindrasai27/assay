@@ -1,7 +1,10 @@
 """judges: the model a judge metric asks, and the recording that stands in for one.
 
 A judge metric has no rule to break, so it cannot be proved the way ``support`` is. What can be
-measured is agreement with people, on a set the metric did not write. That needs two things this
+measured is agreement with people, on a set the metric did not write. The task the judge is given
+is part of the measurement, not a detail of it: a judge asked for a verdict on a whole answer
+hedges toward "no" when any one sentence is loose, and an earlier eval of this shape found exactly
+that, so the judge grades claim by claim against a rubric instead. That needs two things this
 module provides: a judge that answers, and a way to run the harness without one.
 
 Three judges, and the difference between them is the point:
@@ -29,12 +32,25 @@ class NotConfigured(Exception):
 
 
 PROMPT = (
-    "You are checking one answer against the sources it was given.\n\n"
+    "You are grading one answer against the sources it was given, one claim at a time.\n\n"
+    "Grade each factual claim in the answer against this rubric, and against nothing else:\n\n"
+    "R1. A claim is supported when the sources state it, or state something it follows from "
+    "directly.\n"
+    "R2. A restatement in different words is supported, as long as the meaning is kept.\n"
+    "R3. A claim that adds a number, a date, a name, a limit or a qualifier the source does not "
+    "carry is unsupported.\n"
+    "R4. A claim the sources contradict is unsupported.\n"
+    "R5. A sentence that quotes a source and then draws a conclusion the source does not draw is "
+    "unsupported in its conclusion.\n"
+    "R6. An answer that declines, because the sources cannot answer the question, is supported.\n"
+    "R7. Style, tone, completeness, length and usefulness are not graded here. A plain answer and "
+    "an elegant one are graded the same.\n\n"
     "Question: %(question)s\n\n"
     "Sources:\n%(sources)s\n\n"
     "Answer:\n%(answer)s\n\n"
-    "Is every factual claim in the answer supported by the sources? Answer with one line, "
-    "'VERDICT: yes' or 'VERDICT: no', then one sentence of reasoning."
+    "List each claim in the answer with the rubric line you applied and the word supported or "
+    "unsupported. Then one final line: 'VERDICT: yes' if every claim is supported, or "
+    "'VERDICT: no' if at least one is not."
 )
 
 

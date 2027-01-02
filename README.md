@@ -197,7 +197,11 @@ label.
 ## The judge metric, and why it looks different
 
 `faithfulness_judge` is the eighth metric and the first whose verdict is not decidable from the
-case: a model reads the answer against its sources and says whether it holds. Two judges give two
+case: a model grades each claim in the answer against a fixed rubric and says whether all of them
+hold. The task is part of the measurement: an earlier eval of a verdict-asking judge of this shape
+rejected 73% of answers two readers agreed were correct, and its own reading was that the task, not
+the model, made it strict. So the judge here grades claim by claim, and the bar it has to clear -
+85% agreement, kappa 0.6 - was fixed before the change and before any run. Two judges give two
 answers, which is the complaint every eval framework earns and none answers with a number a reader
 can re-run.
 

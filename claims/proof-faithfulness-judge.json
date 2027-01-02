@@ -20,7 +20,8 @@
     "a labelled set it did not write is the only thing that makes the number mean anything, and one corpus is one corpus",
     "the judge's own reasoning is reported and not checked: a verdict with a wrong reason is a right verdict as far as this metric is concerned",
     "a claim the judge reads as supported because the source is silent, which is the failure a second judge would have to disagree with it about",
-    "anything about cost or latency, which is why a judge metric sits behind the deterministic ones rather than in front of them"
+    "anything about cost or latency, which is why a judge metric sits behind the deterministic ones rather than in front of them",
+    "whether this rubric is the right generosity: it is fixed before the run, and the labels decide whether it was too strict or too loose"
    ],
    "falsifier": "a run in which the judge agrees with the labels often enough to clear the bar fixed before it: 0.85 agreement and kappa 0.6",
    "command": "assay.proof-faithfulness-judge",
