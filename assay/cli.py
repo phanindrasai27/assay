@@ -30,6 +30,11 @@ from . import proof as proof_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 
+#: What a wheel carries: the cases, the claim sets and the examples, inside the package. They are
+#: the product. A proof with no cases beside it is a metric that refuses to run, which is what a
+#: plain `pip install git+...` used to produce: eight REFUSED lines and no way to see a number.
+DATA = Path(__file__).resolve().parent / "data"
+
 #: The interpreter the claim sets name in their argv. It is not necessarily the interpreter
 #: running this check, which is why check() probes it before believing a single command id.
 PYTHON = "python3"
@@ -38,16 +43,18 @@ PYTHON = "python3"
 def project_root(explicit=None) -> Path:
     """Where the case files and claim sets are.
 
-    The directory you are in if it is a checkout, otherwise the package's parent, which is where
-    an editable install points. A metric used as a library needs neither: only the proof and the
-    checker read files.
+    The directory you are in if it is a checkout, then the checkout this package sits in, and
+    otherwise the data the wheel ships inside the package. A metric used as a library needs none
+    of it: only the proof and the checker read files.
     """
     if explicit:
         return Path(explicit)
     cwd = Path.cwd()
     if (cwd / "cases").is_dir() and (cwd / "claims").is_dir():
         return cwd
-    return ROOT
+    if (ROOT / "cases").is_dir():
+        return ROOT
+    return DATA
 
 
 # ---------------------------------------------------------------------------------------------
@@ -272,12 +279,12 @@ def family_root_for(root: Path):
     return Path(shim.name), shim
 
 
-def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
+def check(root: Path = None, run_ids: bool = False) -> tuple:
     """Every metric has a proof, every proof runs, and what it says is what is committed."""
-    root = Path(root)
+    root = Path(root) if root else project_root()
     problems = []
     lines = []
-    if root.resolve() == ROOT.resolve():
+    if root.resolve() in (ROOT.resolve(), DATA.resolve()):
         metrics = metrics_mod.discover()
     else:
         metrics_mod.load_package(root)
@@ -345,30 +352,30 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
 
     ran = 0
     if run_ids and not problems:
+        payload = proof_mod.package(root, metrics)
+        ids = sorted({c["command"] for c in payload["claims"]})
+        where = shutil.which(PYTHON) or PYTHON
+        reader = True
         try:
-            from basis.commands import Registry, Unresolved
+            from basis.commands import Registry
         except ImportError:
-            problems.append(
-                "the family's reader is not installed in the interpreter running this check (%s), "
-                "so no claim that names a command could resolve. One line fixes it: %s -m pip "
-                "install 'git+https://github.com/phanindrasai27/basis'"
-                % (sys.executable, sys.executable))
-        else:
+            reader = False
+        if reader:
             try:
-                probe = subprocess.run([PYTHON, "-c", "import basis"],
-                                       capture_output=True, text=True)
-                has_reader = probe.returncode == 0
+                reader = subprocess.run([PYTHON, "-c", "import basis"],
+                                        capture_output=True, text=True).returncode == 0
             except OSError:
                 # the interpreter named in the argv is not on this machine at all
-                has_reader = False
-            if not has_reader:
-                where = shutil.which(PYTHON) or PYTHON
-                problems.append(
-                    "the command ids run `%s` (%s), and the family's reader is not installed "
-                    "there, so no claim that names a command could resolve. One line fixes it: "
-                    "%s -m pip install 'git+https://github.com/phanindrasai27/basis'"
-                    % (PYTHON, where, where))
-                return 1, lines + ["  " + p for p in problems]
+                reader = False
+        if not reader:
+            # Not a failure of the package: every metric above is still proved. The ids are the
+            # family's step, and a reader without its reader cannot take it. A named gap, not a
+            # red, so a plain `pip install` of this package can run the proofs it ships.
+            lines.append("  not attempted: %d command id(s) were not resolved, because the "
+                         "family's reader is not installed for %s" % (len(ids), where))
+            lines.append("    one line installs it: %s -m pip install "
+                         "'git+https://github.com/phanindrasai27/basis'" % where)
+        else:
             try:
                 registry_root, shim = family_root_for(root)
             except RuntimeError as exc:
@@ -376,8 +383,6 @@ def check(root: Path = ROOT, run_ids: bool = False) -> tuple:
                 return 1, lines + ["  " + p for p in problems]
             try:
                 registry = Registry(registry_root)
-                payload = proof_mod.package(root, metrics)
-                ids = sorted({c["command"] for c in payload["claims"]})
                 for cid in ids:
                     why = registry.check(cid)
                     if why:

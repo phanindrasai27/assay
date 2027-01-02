@@ -22,3 +22,8 @@ assay = "assay.cli:main"
 
 [tool.setuptools]
 packages = ["assay", "assay.metrics"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+# copied in by setup.py's build_py: the cases, the claim sets, and the examples
+assay = ["data/**/*"]

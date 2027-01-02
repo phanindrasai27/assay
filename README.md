@@ -10,16 +10,33 @@ the metric against those cases and reports whether it still measures what it say
 fails when a metric in the package has no such proof, so the rule is structural rather than a
 convention someone promised to keep.
 
-From a checkout:
+## Install
 
 ```sh
-python3 -m pip install -e .
+python3 -m pip install 'git+https://github.com/phanindrasai27/assay'
+assay check
+```
+
+That is the whole thing. The cases, the claim sets, the examples and the labelled set ship inside
+the package, so the proofs run from any directory with no clone: `assay check` prints the eight
+metrics and their numbers, and exits 0.
+
+Two lines at the end read differently without the family's reader, which is a second install:
+
+```sh
 python3 -m pip install 'git+https://github.com/phanindrasai27/basis'
 ```
 
-The second line is the family's reader. `assay score` and every metric's own proof run without
-it; `assay prove` reads the claim set it writes, and `assay check` resolves command ids, so both
-need it, and both say so in one line naming the install if it is missing.
+Without it, the command ids are a named gap ("not attempted: 12 command id(s) were not resolved")
+and the claim set is reported as not read rather than read by a second implementation of the
+family's format. Every metric's own proof runs without it. For work on this repository, install it
+from a checkout instead:
+
+```sh
+git clone https://github.com/phanindrasai27/assay && cd assay
+python3 -m pip install -e .
+python3 -m pip install 'git+https://github.com/phanindrasai27/basis'
+```
 
 ```sh
 assay score --cases examples/rag/cases.jsonl     # what the metric says about an answer
@@ -248,6 +265,7 @@ assay pipeline --corpus examples/pipeline/corpus.jsonl \
                --questions examples/pipeline/questions.jsonl --prove
 ```
 
+<!-- pipeline-transcript:start -->
 ```
   question citation   numeric    overlap    refusal    support
   q1       pass       -          pass       pass       pass
@@ -263,12 +281,13 @@ assay pipeline --corpus examples/pipeline/corpus.jsonl \
   ...
   exit 1: a metric failed an answer
 ```
+<!-- pipeline-transcript:end -->
 
 The sixth question asks for the chief executive's salary. Nothing in the corpus has it, the
 retriever returns the support-hours page anyway, and the extractive generator answers by quoting it.
-Five metrics pass that answer, because its words and its citation are both sound, and `refusal`
-fails it, because there should not have been an answer at all. That is the case for a range rather
-than a metric.
+Four metrics are in play on that answer: three pass it, because its words and its citation are both
+sound, one does not apply, and `refusal` fails it, because there should not have been an answer at
+all. That is the case for a range rather than a metric.
 
 Two generators, and the difference is honest. `extractive` (the default) quotes the passage it
 retrieved: no key, deterministic, a poor writer, and enough to run the whole path in CI. `recorded`
@@ -349,5 +368,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 88 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 92 tests, no dependencies
 ```

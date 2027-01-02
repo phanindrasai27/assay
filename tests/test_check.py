@@ -86,19 +86,44 @@ class CheckTest(unittest.TestCase):
         self.assertIn("the package is not proved", out.getvalue())
         self.assertIn("vibes", out.getvalue())
 
-    def test_a_missing_reader_is_one_line_naming_the_interpreter(self):
+    def test_a_missing_reader_is_a_named_gap_not_a_red(self):
         # The command ids run `python3`, which is not always the interpreter running the check.
-        # When the reader is missing there, the answer is one line with the install command, not
-        # "3 of 5 resolved" and a module error out of a subprocess.
+        # When the reader is missing there, the ids are a named gap with the install line rather
+        # than a red: every metric above was proved without it, and a package whose own proofs
+        # need another repository installed first is a package a stranger cannot run.
         was = cli.PYTHON
         cli.PYTHON = "python3-not-installed-here"
         try:
             code, lines = check(ROOT, run_ids=True)
         finally:
             cli.PYTHON = was
-        self.assertEqual(code, 1)
-        self.assertTrue(any("One line fixes it" in line for line in lines), "\n".join(lines))
+        self.assertEqual(code, 0, "\n".join(lines))
+        self.assertTrue(any("not attempted" in line and "command id(s) were not resolved" in line
+                            for line in lines), "\n".join(lines))
+        self.assertTrue(any("git+https://github.com/phanindrasai27/basis" in line
+                            for line in lines), "\n".join(lines))
         self.assertFalse(any("resolved, ran" in line for line in lines), "\n".join(lines))
+
+    def test_a_claim_set_without_the_reader_is_named_not_read(self):
+        # No second implementation of the family's reader: without it the set is not read, and
+        # the summary says so and counts as incomplete rather than inventing a verdict.
+        import sys
+        from assay import proof as proof_mod
+        absent = object()
+        was = sys.modules.get("basis", absent)
+        sys.modules["basis"] = None
+        try:
+            summary = proof_mod.state({"claims": [{"verdict": "supported"},
+                                                  {"verdict": "refuted"}]})
+        finally:
+            if was is absent:
+                del sys.modules["basis"]
+            else:
+                sys.modules["basis"] = was
+        self.assertEqual(summary["exit"], 3)
+        self.assertIn("not read", summary["state"])
+        self.assertEqual(summary["counts"]["refuted"], 1)
+        self.assertEqual(summary["claims"], 2)
 
 
 if __name__ == "__main__":

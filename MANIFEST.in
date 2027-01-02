@@ -1,0 +1,7 @@
+# the proofs' case files, the claim sets and the example a stranger runs first: the product
+graft cases
+graft claims
+graft examples
+graft external
+graft scripts
+include README.md LICENSE

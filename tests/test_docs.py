@@ -214,3 +214,73 @@ class TranscriptTest(unittest.TestCase):
         self.assertEqual(rows, live,
                          "the table's (right, wrong, declared-miss) counts are not what the "
                          "proofs run to; the table is prose about numbers a run produces")
+
+
+class PipelineTranscriptTest(unittest.TestCase):
+    """The pipeline demo's transcript, against the command it sits under.
+
+    The block is an excerpt - it abbreviates the middle rows with an ellipsis - so it is compared
+    by what it does claim: every question row it prints, every failure it lists, and its summary
+    line. The review that found the check transcript's drift read this block against the wrong
+    command; the guard is here so the next reader does not have to.
+    """
+
+    START = "<!-- pipeline-transcript:start -->"
+    END = "<!-- pipeline-transcript:end -->"
+
+    @classmethod
+    def setUpClass(cls):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        start = readme.index(cls.START)
+        cls.block = readme[start:readme.index(cls.END)]
+        done = subprocess.run(
+            [sys.executable, "-m", "assay.cli", "pipeline",
+             "--corpus", "examples/pipeline/corpus.jsonl",
+             "--questions", "examples/pipeline/questions.jsonl"],
+            cwd=str(ROOT), capture_output=True, text=True)
+        cls.live = done.stdout
+
+    @staticmethod
+    def rows(text):
+        """Question rows, as the five verdict cells the table prints."""
+        out = {}
+        for line in text.splitlines():
+            cells = line.split()
+            # the verdict rows only: the failure lines below them start with a question id too,
+            # and taking the last match silently replaced the row that mattered with its detail
+            if len(cells) >= 6 and re.fullmatch(r"q\d+", cells[0]) \
+                    and set(cells[1:6]) <= {"pass", "FAIL", "-"}:
+                out.setdefault(cells[0], tuple(cells[1:6]))
+        return out
+
+    @staticmethod
+    def summary(text):
+        found = re.search(r"(\d+) questions, (\d+) documents, (\d+) metric verdicts, "
+                          r"(\d+) failed, (\d+) not applicable", text)
+        return tuple(int(found.group(i)) for i in range(1, 6)) if found else None
+
+    @staticmethod
+    def failures(text):
+        return sorted((line.split()[0], line.split()[1]) for line in text.splitlines()
+                      if re.match(r"^\s+q\d+\s+[a-z_]+\s", line) and "FAIL" not in line
+                      and line.split()[0].startswith("q") and len(line.split()) > 2
+                      and line.split()[1] in ("refusal", "support", "overlap", "citation",
+                                              "numeric", "schema", "tools"))
+
+    def test_the_rows_it_prints_are_the_rows_the_run_prints(self):
+        block, live = self.rows(self.block), self.rows(self.live)
+        self.assertTrue(block, "the block prints no question rows")
+        for question, row in block.items():
+            self.assertEqual(row, live.get(question),
+                             "%s in the README is %s; the run says %s"
+                             % (question, row, live.get(question)))
+
+    def test_the_summary_line_is_the_run(self):
+        self.assertIsNotNone(self.summary(self.block), "the block has no summary line")
+        self.assertEqual(self.summary(self.block), self.summary(self.live),
+                         "the block's counts are not the run's: regenerate the block by hand "
+                         "from a run of the command above it")
+
+    def test_the_failures_it_lists_are_the_failures_the_run_reports(self):
+        self.assertEqual(self.failures(self.block), self.failures(self.live),
+                         "the failures listed under the block are not the ones the run reports")

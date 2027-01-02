@@ -33,6 +33,15 @@ from . import metrics as metrics_mod
 
 ROOT = Path(__file__).resolve().parent.parent
 
+#: The data a wheel carries inside the package, which is where the cases are when there is no
+#: checkout to read them from.
+DATA = Path(__file__).resolve().parent / "data"
+
+
+def default_root() -> Path:
+    """The checkout if there is one, the package's own data if there is not."""
+    return ROOT if (ROOT / "cases").is_dir() else DATA
+
 EMITTER = "assay prove"
 
 
@@ -92,7 +101,7 @@ class Proof:
 
 
 def run(name: str, root: Optional[Path] = None, module=None) -> Proof:
-    root = Path(root or ROOT)
+    root = Path(root or default_root())
     module = module or metrics_mod.discover()[name]
     if getattr(module, "KIND", "deterministic") == "judge":
         return _judge(name, root, module)
@@ -313,7 +322,7 @@ def _judge(name: str, root: Path, module) -> Proof:
 def package(root: Optional[Path] = None, metrics: Optional[dict] = None,
             strict: bool = True) -> dict:
     """Every metric's proof, plus the package's own claims, as one set."""
-    root = Path(root or ROOT)
+    root = Path(root or default_root())
     metrics = metrics if metrics is not None else metrics_mod.discover()
     claims = []
     not_attempted = []
@@ -409,15 +418,31 @@ def write(payload, path) -> Path:
     return path
 
 
+def unread(payload):
+    """The set's counts, counted here, and the verdict named as not read.
+
+    A second implementation of the family's reader would be a second answer to what a claim set
+    means, and the two would drift. So without the reader this reports what it can count and says
+    plainly that nothing read the set: incomplete, not false.
+    """
+    claims = payload.get("claims", [])
+    counts = {"supported": 0, "refuted": 0, "unproven": 0}
+    for c in claims:
+        counts[c.get("verdict", "unproven")] = counts.get(c.get("verdict", "unproven"), 0) + 1
+    return {"claims": len(claims),
+            "measured": counts["supported"] + counts["refuted"],
+            "counts": counts,
+            "state": "not read (no family reader)",
+            "exit": 3,
+            "why_incomplete": ["the claim set was not read: install the family's reader"]}
+
+
 def state(payload, path=None):
     """Read the set with the family's own reader, if it is installed."""
     try:
         import basis.record as record
-    except ImportError as exc:  # pragma: no cover - the install line is the message
-        raise SystemExit(
-            "assay needs the family's reader to answer for a claim set, and it is not installed:\n"
-            "  pip install 'git+https://github.com/phanindrasai27/basis'\n"
-            "the metric and the proof run without it; only reading the claim set needs it.") from exc
+    except ImportError:
+        return unread(payload)
     if path is None:
         import tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
