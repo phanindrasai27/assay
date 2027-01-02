@@ -90,11 +90,40 @@ $ assay prove --metric support
 ```
 
 `assay check` is the one a build runs. It discovers every metric in the package, runs each one's
-proof, compares the result with the claim set committed beside it, and resolves every command id
-a claim names in `claims/commands.json`, which means the commands are run and their exit codes
-compared with what the registry says.
+proof, compares the result with the claim set committed beside it, and, in a checkout, resolves
+every command id a claim names in `claims/commands.json`.
+
+From an installed package with nothing else installed - `pip install
+'git+https://github.com/phanindrasai27/assay'` and then this command - a stranger sees this:
 
 <!-- check-transcript:start -->
+```
+$ assay check
+
+  citation             proved        6 claims, 8 known-right, 7 known-wrong, 5 declared-miss
+  faithfulness_judge   not measured  300 labelled, NOT MEASURED (no judge)
+  numeric              proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  overlap              proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  refusal              proved        6 claims, 6 known-right, 5 known-wrong, 5 declared-miss
+  schema               proved        6 claims, 6 known-right, 7 known-wrong, 2 declared-miss
+  support              proved        6 claims, 12 known-right, 12 known-wrong, 6 declared-miss
+  tools                proved        6 claims, 6 known-right, 6 known-wrong, 3 declared-miss
+  not attempted: 12 command id(s) were not resolved: the ids run this repository's tests and examples, and this is an installed package, not a checkout
+
+  claim set  claims/basis.json  ->  not read (no family reader)
+  not attempted: the judge's stability across runs
+  not attempted: the shape at fifteen metrics
+  exit 0: every metric the package ships is proved, or named as not measured
+```
+<!-- check-transcript:end -->
+
+Every metric's own proof runs there. The two steps that need the family's reader are named as not
+attempted rather than missing: the command ids, which run this repository's tests and examples and
+have nothing to run in an installed package, and the reading of the claim set. From a checkout
+with that reader installed, the same command resolves the ids and has the claim set read by the
+family's own reader:
+
+<!-- check-transcript-checkout:start -->
 ```
 $ assay check
 
@@ -113,7 +142,7 @@ $ assay check
   not attempted: the shape at fifteen metrics
   exit 0: every metric the package ships is proved, or named as not measured
 ```
-<!-- check-transcript:end -->
+<!-- check-transcript-checkout:end -->
 
 `incomplete` is the family's word for "nothing here is false, and something here was not run".
 Exit 3 is not red, and treating it as red is how a gap gets deleted instead of named. See
@@ -370,5 +399,5 @@ pretended to be. What is here is the piece none of them ship: a metric whose val
 measured on every run, by the same command that reports the score.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'   # 92 tests, no dependencies
+python3 -m unittest discover -s tests -p 'test_*.py'   # 93 tests, no dependencies
 ```

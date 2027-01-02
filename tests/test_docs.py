@@ -142,35 +142,33 @@ if __name__ == "__main__":
 
 
 class TranscriptTest(unittest.TestCase):
-    """The README's `assay check` transcript, against a run of the tree it describes.
+    """Both `assay check` transcripts, each against the environment it is labelled with.
 
-    It had drifted three ways at once and nothing went red: the id count said 5 of 5 where the
-    registry declares twelve, the metric list was from an older package, and a not-attempted
-    reason had been reworded. A transcript nobody regenerates is a claim about the code that
-    nothing keeps true, and this repository's whole argument is that a claim should be checkable.
+    The page shows two: an installed package with nothing else installed, and a checkout with the
+    family's reader. It used to show one, generated in the better environment, and the guard went
+    red on a bare clone - correctly, because the block described a machine the reader did not
+    have. A transcript nobody regenerates is a claim about the code that nothing keeps true, and
+    this repository's argument is that a claim should be checkable.
     """
 
-    START = "<!-- check-transcript:start -->"
-    END = "<!-- check-transcript:end -->"
-
-    @classmethod
-    def setUpClass(cls):
-        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        start = cls.readme.index(cls.START) + len(cls.START)
-        cls.block = cls.readme[start:cls.readme.index(cls.END)]
-        done = subprocess.run([sys.executable, "-m", "assay.cli", "check", "--no-run-ids"],
-                              cwd=str(ROOT), capture_output=True, text=True)
-        cls.live = done.stdout
-        cls.declared = json.loads((ROOT / "claims" / "commands.json").read_text(
+    def setUp(self):
+        sys.path.insert(0, str(ROOT))
+        from scripts import transcript
+        self.transcript = transcript
+        self.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.declared = json.loads((ROOT / "claims" / "commands.json").read_text(
             encoding="utf-8"))["commands"]
+
+    def tearDown(self):
+        sys.path.remove(str(ROOT))
 
     @staticmethod
     def kept(text):
-        """The lines a run and the transcript have to agree on, in order.
+        """The lines a run and a transcript have to agree on, in order.
 
-        The transcript is made by a run that also resolves the ids, and the guard's run does not,
-        so that one line is compared against the registry instead of against a second run: the
-        checker running itself is how the ids line came to be true and how it would hang.
+        The checkout block comes from a run that also resolves the ids, and the guard's run does
+        not, so that line is compared against the registry instead of against a second run: the
+        checker running itself is how the ids line came to be true, and how it would hang.
         """
         out = []
         for line in text.splitlines():
@@ -183,19 +181,39 @@ class TranscriptTest(unittest.TestCase):
             out.append(line.rstrip())
         return out
 
-    def test_the_transcript_is_a_run_of_this_tree(self):
+    def test_the_installed_block_is_what_an_installed_package_prints(self):
+        block = self.transcript.block(self.readme, self.transcript.INSTALLED)
+        live = self.transcript.render_installed()
         self.assertEqual(
-            self.kept(self.block), self.kept(self.live),
-            "the README's assay check transcript is not what this tree prints: regenerate it "
-            "with python3 scripts/transcript.py --write")
+            self.kept(block), self.kept(live),
+            "the installed-package transcript is not what an installed package prints: "
+            "regenerate it with python3 scripts/transcript.py --write")
 
-    def test_the_transcript_states_the_declared_id_count(self):
-        found = re.search(r"(\d+) of (\d+) command id\(s\)", self.block)
-        self.assertIsNotNone(found, "the transcript has no command-id line")
-        counted = (int(found.group(1)), int(found.group(2)))
-        self.assertEqual(counted, (len(self.declared), len(self.declared)),
-                         "the transcript's id count is not the registry's: regenerate it with "
-                         "python3 scripts/transcript.py --write")
+    def test_the_checkout_block_is_what_a_checkout_with_the_reader_prints(self):
+        try:
+            import basis  # noqa: F401
+        except ImportError:
+            self.skipTest("no family reader here: the checkout block needs one, which is why the "
+                          "page leads with the installed-package block")
+        block = self.transcript.block(self.readme, self.transcript.CHECKOUT)
+        live = self.transcript.render_checkout(no_run_ids=True)
+        self.assertEqual(
+            self.kept(block), self.kept(live),
+            "the checkout transcript is not what a checkout with the reader prints: regenerate "
+            "it with python3 scripts/transcript.py --write")
+
+    def test_both_blocks_state_the_declared_id_count(self):
+        declared = len(self.declared)
+        installed = self.transcript.block(self.readme, self.transcript.INSTALLED)
+        found = re.search(r"not attempted: (\d+) command id\(s\) were not resolved", installed)
+        self.assertIsNotNone(found, "the installed block does not name the ids as not attempted")
+        self.assertEqual(int(found.group(1)), declared,
+                         "the installed block's id count is not the registry's")
+        checkout = self.transcript.block(self.readme, self.transcript.CHECKOUT)
+        found = re.search(r"(\d+) of (\d+) command id\(s\) resolved", checkout)
+        self.assertIsNotNone(found, "the checkout block has no command-id line")
+        self.assertEqual((int(found.group(1)), int(found.group(2))), (declared, declared),
+                         "the checkout block's id count is not the registry's")
 
     def test_the_metrics_table_is_the_run(self):
         rows = {}
@@ -204,7 +222,7 @@ class TranscriptTest(unittest.TestCase):
             if found:
                 rows[found.group(1)] = tuple(int(found.group(i)) for i in (2, 3, 4))
         live = {}
-        for line in self.live.splitlines():
+        for line in self.transcript.render_checkout(no_run_ids=True).splitlines():
             found = re.match(r"\s+([a-z_]+)\s+(?:proved|not measured|RED)\s+(\d+) claims, "
                              r"(\d+) known-right, (\d+) known-wrong, (\d+) declared-miss", line)
             if found:
